@@ -37,10 +37,11 @@ def cut_shot(src_dir, tmp, idx, sh, extra, grade):
     punch = sh.get("punch", False)
     L = d + extra                        # rendered length of this piece
     src_len = L / slow + 0.3
-    sideways = not clip.upper().startswith("8P2A")
+    vertical = clip.upper().startswith("VDP")   # upright 9:16 footage
+    sideways = not clip.upper().startswith("8P2A") and not vertical
     vf = ["transpose=2"] if sideways else []
-    vf += [f"crop=608:1080:(iw-608)*{xf}:0", f"setpts=(PTS-STARTPTS)*{slow}", f"fps={FPS}",
-           f"scale={W}:{H}:flags=lanczos"]
+    vf += ([] if vertical else [f"crop=608:1080:(iw-608)*{xf}:0"]) + \
+          [f"setpts=(PTS-STARTPTS)*{slow}", f"fps={FPS}", f"scale={W}:{H}:flags=lanczos"]
     Z = f"({z0}+({z1}-{z0})*t/{L:.3f})"
     if punch:
         Z += "+0.14*max(0\\,1-t/0.28)"
@@ -57,8 +58,9 @@ def cut_shot(src_dir, tmp, idx, sh, extra, grade):
         if z0 != 1.0 or z1 != 1.0 or punch:
             wz = (f",scale=w='2*trunc(540*({Z}))':h='2*trunc(540*({Z}))':eval=frame:flags=bicubic,"
                   f"crop={W}:{W}:(iw-{W})/2:(ih-{W})/2")
-        fc = (f"[0:v]{pre},split=2[a][b];"
-              f"[a]crop=ih:ih:(iw-ih)*{xf}:0,scale={W}:{W}:flags=lanczos{wz},{GRADES[grade]}[w];"
+        fc = (f"[0:v]{pre},split=2[a][b];" +
+              (f"[a]crop=iw:iw:0:(ih-iw)*{sh.get('y', 0.25)}," if vertical else f"[a]crop=ih:ih:(iw-ih)*{xf}:0,") +
+              f"scale={W}:{W}:flags=lanczos{wz},{GRADES[grade]}[w];"
               f"[b]scale=-2:480,crop=270:480,boxblur=10:2,scale={W}:{H},eq=brightness=-0.22:saturation=0.8[bg];"
               f"[bg][w]overlay=0:{win},setsar=1,format=yuv420p[v]")
         vf = None

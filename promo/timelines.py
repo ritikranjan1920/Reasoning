@@ -33,7 +33,7 @@ VIDEOS = {
             ("006.mp4", 28.0, 1.4, 0.5, 1.0),       # 17.6 hands up             | bhakti ke saath music
             ("0005.mp4", 41.0, 0.9, 0.5, 1.0),      # 19.0 garba
             ("001(1).mp4", 45.0, 1.9, 0.5, 1.0),    # 19.9 crowd dancing        | suron se shaam sajayenge
-            ("0005.mp4", 56.4, 1.8, 0.42, 1.0),     # 21.8 Vicky D Parekh       | Vicky D Parekh
+            ("VDP.mp4", 6.45, 1.8, 0.5, 1.0),       # 21.8 Vicky D Parekh (red-lit close-up)       | Vicky D Parekh
             ("005.mp4", 28.9, 2.1, 0.5, 1.0),       # 23.6 crowd with diyas     | 108 deepak
             ("005.mp4", 17.0, 1.2, 0.45, 1.0),      # 25.7 kids with diyas      | charno mein
             ("0003.mp4", 16.0, 1.4, 0.5, 1.0),      # 26.9 flame aarti          | maha aarti
@@ -77,7 +77,7 @@ VIDEOS = {
             ("006.mp4", 1.8, 0.8, 0.5, 1.0), ("0005.mp4", 12.0, 0.8, 0.5, 1.0),
             ("006.mp4", 28.5, 0.8, 0.5, 1.0), ("001(1).mp4", 20.0, 0.8, 0.5, 1.0),
             ("0005.mp4", 41.5, 0.8, 0.5, 1.0), ("006.mp4", 21.2, 0.8, 0.55, 1.0),
-            ("0005.mp4", 57.0, 2.4, 0.42, 1.0),
+            ("VDP.mp4", 3.85, 2.4, 0.5, 1.0),   # Vicky, confetti
             ("005.mp4", 17.2, 0.8, 0.45, 1.0), ("0003.mp4", 18.0, 0.8, 0.5, 1.0),
             ("005.mp4", 29.2, 0.8, 0.5, 1.0),
             ("002(1).mp4", 19.6, 4.8, 0.37, 1.0),
@@ -126,20 +126,24 @@ VIDEOS = {
     # ------------------------------------------------------------ 4. Vicky D Parekh spotlight
     "vicky": dict(
         out="4_Vicky_D_Parekh_20s",
-        music=("0005.mp4", 52.0),
+        music=("VDP.mp4", 0.0),   # Vicky D Parekh live concert audio
         vo_segments=[(19.40, 20.98, 0.1),    # aur suron se shaam sajayenge
                      (21.36, 22.82, 2.2),    # Vicky D Parekh!
                      (12.63, 14.50, 15.75),  # Parshwa Bheruji Beatz!
                      (31.83, 33.38, 17.8)],  # Entry bilkul free!
         shots=[
-            ("0005.mp4", 36.0, 2.0, 0.4, 1.0),
-            ("0005.mp4", 56.4, 3.6, 0.42, 1.0),
-            ("006.mp4", 3.0, 1.4, 0.5, 1.0),
-            ("0005.mp4", 66.0, 3.0, 0.38, 1.0),
-            ("001(1).mp4", 45.0, 1.6, 0.5, 1.0),
-            ("0005.mp4", 70.0, 2.4, 0.4, 1.0),
-            ("006.mp4", 28.0, 1.6, 0.5, 1.0),
-            ("001(1).mp4", 0.0, 4.9, 0.45, 1.0),
+            ("VDP.mp4", 3.85, 2.0, 0.5, 1.0),       # 0.0  confetti, stage
+            ("VDP.mp4", 6.45, 2.0, 0.5, 1.0),       # 2.0  red-lit close-up  | VICKY D PAREKH
+            ("VDP.mp4", 9.70, 1.6, 0.5, 1.0),       # 4.0  blue stage, arm up
+            ("006.mp4", 3.0, 1.4, 0.5, 1.0),        # 5.6  crowd
+            ("VDP.mp4", 22.55, 1.8, 0.5, 1.0),      # 7.0  singing with elderly devotee
+            ("VDP.mp4", 16.0, 1.2, 0.5, 1.0),       # 8.8  hand on heart
+            ("VDP.mp4", 54.6, 1.1, 0.5, 1.0),       # 10.0 flags
+            ("VDP.mp4", 48.85, 1.2, 0.5, 1.0),      # 11.1 stage lights
+            ("VDP.mp4", 57.9, 1.0, 0.5, 1.0),       # 12.3 red close-up
+            ("001(1).mp4", 45.0, 1.5, 0.5, 1.0),    # 13.3 crowd
+            ("VDP.mp4", 20.95, 0.8, 0.5, 1.0),      # 14.8 stage
+            ("001(1).mp4", 0.0, 4.9, 0.45, 1.0),    # 15.6 lit statue -> info
         ],
         cards=[
             (0.2, 1.9, [("AA RAHE HAIN...", PX, 72, WHITE)], 1420),

@@ -34,7 +34,7 @@ cinematic = {
         dict(c="005.mp4", s=17.0, d=2.0, slow=1.5, t=F),                   # kids with diyas
         dict(c="005.mp4", s=20.0, d=2.1, slow=1.4, t=F),                   # sea of diyas
         dict(c="002(2).mp4", s=28.0, d=1.6, slow=1.4, t=F),                # women praying
-        dict(c="004(1).mp4", s=4.0, d=1.7, t=F),                           # crowd singing
+        dict(c="VDP.mp4", s=6.4, d=1.7, slow=1.2, t=F),                    # Vicky D Parekh singing
         dict(c="003(1).mp4", s=18.5, d=3.6, slow=1.3, zoom=(1.0, 1.1), t=F),   # Parshwanath idol
         dict(c="003(2).mp4", s=32.6, d=2.2, zoom=(1.12, 1.0), t=("white", 0.5)),  # title
         dict(c="Sequence 03.mp4", s=4.3, d=4.4, slow=1.3, zoom=(1.0, 1.08), t=F),  # Bherudev
@@ -81,7 +81,7 @@ hype = {
         dict(c="004(1).mp4", s=38.0, d=0.6, **P),
         dict(c="003(2).mp4", s=4.5, d=4.0, slow=1.6, zoom=(1.0, 1.15)),   # countdown
         dict(c="003(2).mp4", s=32.6, d=3.9, **P),                          # title
-        dict(c="0005.mp4", s=56.4, d=2.2, x=0.42, **P),                    # Vicky
+        dict(c="VDP.mp4", s=3.9, d=2.2, **P),                              # Vicky D Parekh
         dict(c="005.mp4", s=28.9, d=1.5, **P),                             # diyas
         dict(c="0003.mp4", s=16.0, d=0.9, **P),
         dict(c="Sequence 03.mp4", s=12.0, d=1.0, **P),

@@ -81,8 +81,12 @@ def cut_shot(src_dir, tmp, idx, clip, start, dur, xf=0.5, zoom=1.0):
     if sideways:
         vf.append("transpose=2")
     x = f"(iw-{cw})*{xf}"
-    vf += [f"crop={cw}:{ch}:{x}:(ih-{ch})/2", f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
-           "eq=saturation=1.18:contrast=1.05:gamma=1.02", "unsharp=5:5:0.6", "setsar=1", "format=yuv420p"]
+    if clip.upper().startswith("VDP"):   # upright 9:16 footage (Vicky D Parekh concert reel)
+        vf = [f"crop=iw/{zoom}:ih/{zoom}", f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
+              "eq=saturation=1.1:contrast=1.03", "unsharp=5:5:0.6", "setsar=1", "format=yuv420p"]
+    else:
+        vf += [f"crop={cw}:{ch}:{x}:(ih-{ch})/2", f"scale={W}:{H}:flags=lanczos", f"fps={FPS}",
+               "eq=saturation=1.18:contrast=1.05:gamma=1.02", "unsharp=5:5:0.6", "setsar=1", "format=yuv420p"]
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-t", f"{dur:.3f}", "-i", src,
          "-vf", ",".join(vf), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", out])
     return out

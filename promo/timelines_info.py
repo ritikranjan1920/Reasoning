@@ -44,8 +44,8 @@ info = {
         dict(c="003(1).mp4", s=18.5, d=2.0, slow=1.2, zoom=(1.0, 1.08), t=F, **W_),
         dict(c="003(2).mp4", s=46.8, d=2.2, zoom=(1.0, 1.06), t=F, **W_),
         # 11.7 #2 Vicky D Parekh live
-        dict(c="0005.mp4", s=56.4, d=2.0, x=0.42, t=F, **W_),
-        dict(c="004(1).mp4", s=16.0, d=2.0, t=F, **W_),
+        dict(c="VDP.mp4", s=3.85, d=2.0, y=0.22, t=F, **W_),            # confetti
+        dict(c="VDP.mp4", s=6.4, d=2.0, slow=1.25, y=0.12, t=F, **W_),  # red-lit close-up
         # 15.7 #3 108 deepak maha aarti
         dict(c="Sequence 03.mp4", s=4.3, d=1.9, slow=1.2, t=F, **W_),
         dict(c="005.mp4", s=20.0, d=2.0, slow=1.3, t=F, **W_),

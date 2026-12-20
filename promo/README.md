@@ -26,3 +26,8 @@ python3 promo/build_styled.py "<clips dir>" promo/output [--only cinematic,hype,
 
 Shot plans: `timelines_styled.py` (5, 6) and `timelines_info.py` (7). Info overlays are drawn by `info_cards.py`.
 All on-screen text and voiceovers are Hinglish.
+
+### Vicky D Parekh footage
+Vicky D Parekh (black kurta with white checked pattern, glasses) is not in the Drive clips.
+His shots come from the client's concert reel, copied into the clips folder as `VDP.mp4`
+(upright 9:16, 720x1280; both renderers handle `VDP*` clips without rotation).
