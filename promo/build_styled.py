@@ -23,6 +23,10 @@ GRADES = {
     "cinematic": ("eq=saturation=1.08:contrast=1.06:gamma=0.97,"
                   "colorbalance=rs=0.05:gs=0.01:bs=-0.05:rm=0.04:bm=-0.04:rh=0.03:bh=-0.03,"
                   "vignette=angle=PI/4.2,noise=alls=5:allf=t"),
+    # bright, warm, celebratory
+    "festive": ("eq=saturation=1.25:contrast=1.08:gamma=1.04,"
+                "colorbalance=rs=0.04:bs=-0.03:rh=0.04:bh=-0.04,"
+                "unsharp=5:5:0.6,vignette=angle=PI/5"),
     # punchy, saturated, crisp
     "hype": ("eq=saturation=1.32:contrast=1.12:gamma=1.0,"
              "unsharp=5:5:0.8,vignette=angle=PI/5"),
@@ -99,15 +103,18 @@ def build(name, spec, src_dir, out_dir):
     inputs, fc = [], []
     for f in files:
         inputs += ["-i", f]
-    cur, t = "[0:v]", shots[0]["d"]
+    # one common timebase for every shot and join (concat and xfade differ otherwise)
+    for i in range(len(files)):
+        fc.append(f"[{i}:v]settb=1/{FPS},setpts=N[s{i}]")
+    cur, t = "[s0]", shots[0]["d"]
     for i in range(1, len(shots)):
         kind, td = shots[i].get("t", ("cut", 0))
         lab = f"[j{i}]"
         if kind == "cut":
-            fc.append(f"{cur}[{i}:v]concat=n=2:v=1:a=0{lab}")
+            fc.append(f"{cur}[s{i}]concat=n=2:v=1:a=0,settb=1/{FPS}{lab}")
         else:
             tr = {"fade": "fade", "black": "fadeblack", "white": "fadewhite"}[kind]
-            fc.append(f"{cur}[{i}:v]xfade=transition={tr}:duration={td}:offset={t:.3f}{lab}")
+            fc.append(f"{cur}[s{i}]xfade=transition={tr}:duration={td}:offset={t:.3f},settb=1/{FPS}{lab}")
         cur, t = lab, t + shots[i]["d"]
 
     n = len(files)
