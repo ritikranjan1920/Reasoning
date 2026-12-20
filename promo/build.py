@@ -147,11 +147,29 @@ def build(name, spec, src_dir, out_dir, vo=None):
     print(f"{name}: {total:.1f}s -> {out}")
 
 
+def make_vo(spec, master, tmp, total):
+    """Cut the listed (src_start, src_end, place_at) segments from the master voiceover."""
+    segs = spec["vo_segments"]
+    fc, labels = [], []
+    for i, (a, b, at) in enumerate(segs):
+        d = b - a
+        fc.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,aresample=48000,"
+                  f"afade=t=in:d=0.02,afade=t=out:st={max(0, d-0.06):.3f}:d=0.06,"
+                  f"adelay={int(at*1000)}|{int(at*1000)}[s{i}]")
+        labels.append(f"[s{i}]")
+    fc.append("".join(labels) + f"amix=inputs={len(segs)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[vo]")
+    out = os.path.join(tmp, "vo.wav")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", master, "-filter_complex", ";".join(fc),
+         "-map", "[vo]", "-ac", "2", out])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("out")
     ap.add_argument("--only", default="")
     ap.add_argument("--vo", action="append", default=[], help="name=path.wav")
+    ap.add_argument("--vo-master", help="full voiceover; cut per video using vo_segments")
     a = ap.parse_args()
     sys.path.insert(0, HERE)
     from timelines import VIDEOS
@@ -161,7 +179,12 @@ def main():
     for name, spec in VIDEOS.items():
         if a.only and name not in a.only.split(","):
             continue
-        build(name, spec, a.src, a.out, vos.get(name))
+        vo = vos.get(name)
+        if not vo and a.vo_master and spec.get("vo_segments"):
+            tmp = os.path.join(a.out, f"_vo_{name}"); os.makedirs(tmp, exist_ok=True)
+            vo = make_vo(spec, os.path.abspath(a.vo_master), tmp, sum(x[2] for x in spec["shots"]))
+            spec = dict(spec, vo_delay=0.0)
+        build(name, spec, a.src, a.out, vo)
 
 
 if __name__ == "__main__":
