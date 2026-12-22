@@ -32,7 +32,7 @@ info = {
     "card_fade": 0.3, "card_slide": 40, "fade_in": 0.5,
     "music": ("music/info_groove.mp3", 0.0),
     "vo": "vo/vo_info_paaro.mp3", "vo_delay": 0.5,
-    "duck": (0.04, 5, 0.7, 1.6),
+    "duck": (0.03, 8, 0.35, 1.8),  # voice ~12 dB above music
     "shots": [
         # 0.0  Jai Jinendra / aa raha hai
         dict(c="0004.mp4", s=22.0, d=3.0, zoom=(1.0, 1.08), **W_),
