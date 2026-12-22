@@ -153,6 +153,53 @@ def render(path, spec):
     img.save(path)
 
 
+def render_popup(path, e):
+    """browser-style URL popup, saved cropped (animated by build_styled with a pop-in scale).
+    e: url, label (above url), button"""
+    pw, ph, pad = 900, 400, 40
+    img = Image.new("RGBA", (pw + 2 * pad, ph + 2 * pad), (0, 0, 0, 0))
+    W0 = img.size[0]
+    x0, y0, x1, y1 = pad, pad, pad + pw, pad + ph
+    card = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle([x0, y0, x1, y1], 34, fill=(255, 252, 245, 255), outline=GOLD, width=4)
+    _shadow(img, card, 18, 200)
+    d = ImageDraw.Draw(img)
+    # browser bar
+    bh = 78
+    d.rounded_rectangle([x0 + 4, y0 + 4, x1 - 4, y0 + bh], 30, fill=(238, 230, 214, 255))
+    d.rectangle([x0 + 4, y0 + bh - 30, x1 - 4, y0 + bh], fill=(238, 230, 214, 255))
+    for i, c in enumerate([(236, 94, 84), (244, 190, 60), (98, 196, 86)]):
+        cx = x0 + 42 + i * 34
+        d.ellipse([cx - 11, y0 + 41 - 11, cx + 11, y0 + 41 + 11], fill=c)
+    ab = [x0 + 160, y0 + 18, x1 - 30, y0 + 64]
+    d.rounded_rectangle(ab, 23, fill=(255, 255, 255, 255))
+    # padlock
+    lx, ly = ab[0] + 30, y0 + 44
+    d.rounded_rectangle([lx - 10, ly - 4, lx + 10, ly + 12], 3, fill=(22, 120, 58))
+    d.arc([lx - 7, ly - 16, lx + 7, ly + 2], 180, 360, fill=(22, 120, 58), width=3)
+    d.text((lx + 24, ly + 3), "https://" + e["url"], font=F("Poppins-SemiBold.ttf", 26),
+           fill=(70, 60, 50), anchor="lm")
+    cx = W0 / 2
+    if e.get("label"):
+        _draw_spaced(d, cx, y0 + bh + 52, e["label"], F("Poppins-Bold.ttf", 30), 5, (150, 22, 30))
+    fo = F("Poppins-ExtraBold.ttf", 84)
+    tw = d.textlength(e["url"], font=fo)
+    d.text((cx, y0 + bh + 140), e["url"], font=fo, fill=(60, 22, 10), anchor="mm")
+    d.line([(cx - tw / 2, y0 + bh + 192), (cx + tw / 2, y0 + bh + 192)], fill=GOLD, width=4)
+    # button
+    bf = F("Poppins-Bold.ttf", 34)
+    bt = e.get("button", "REGISTER NOW")
+    bw = _spaced(d, bt, bf, 3) + 150
+    by = y1 - 62
+    _rrect(img, [cx - bw / 2, by - 36, cx + bw / 2, by + 36], 36, (150, 22, 30, 255), GOLD, 3)
+    d = ImageDraw.Draw(img)
+    _draw_spaced(d, cx - 22, by + 1, bt, bf, 3, WHITE)
+    ax = cx + bw / 2 - 52
+    d.polygon([(ax - 10, by - 14), (ax + 12, by), (ax - 10, by + 14)], fill=WHITE)
+    img.save(path)
+
+
 if __name__ == "__main__":   # quick visual test
     import sys
     from timelines_info import info

@@ -118,6 +118,7 @@ def build(name, spec, src_dir, out_dir):
         cur, t = lab, t + shots[i]["d"]
 
     n = len(files)
+    extra_inputs = []
     for k, (t0, t1, lines, y) in enumerate(spec["cards"]):
         p = os.path.join(tmp, f"card_{k}.png")
         if isinstance(lines, dict):
@@ -132,6 +133,22 @@ def build(name, spec, src_dir, out_dir):
         fc.append(f"{cur}[c{k}]overlay=x=0:y='if(lt(t,{t0}+0.35),{slide}*(1-(t-{t0})/0.35),0)':"
                   f"enable='between(t,{t0},{t1})'[o{k}]")
         cur = f"[o{k}]"
+        pop = lines.get("popup") if isinstance(lines, dict) else None
+        if pop:   # browser-style URL popup with a springy pop-in
+            pp = os.path.join(tmp, f"popup_{k}.png")
+            info_cards.render_popup(pp, pop)
+            extra_inputs.append(pp)
+            pi = n + len(spec["cards"]) + len(extra_inputs) - 1
+            p0 = pop["t"]
+            sc = (f"if(lt(t,{p0}),0.5,if(lt(t,{p0}+0.22),0.5+0.62*(t-{p0})/0.22,"
+                  f"if(lt(t,{p0}+0.4),1.12-0.12*(t-{p0}-0.22)/0.18,1)))")
+            fc.append(f"[{pi}:v]format=rgba,scale=w='trunc(iw*{sc}/2)*2':h=-2:eval=frame,"
+                      f"fade=t=in:st={p0}:d=0.12:alpha=1,fade=t=out:st={t1-fi:.3f}:d={fi}:alpha=1[pp{k}]")
+            fc.append(f"{cur}[pp{k}]overlay=x='(W-w)/2':y='{pop['cy']}-h/2':eval=frame:"
+                      f"enable='between(t,{p0},{t1})'[op{k}]")
+            cur = f"[op{k}]"
+    for pp in extra_inputs:   # popup inputs come after all card inputs
+        inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}", "-i", pp]
     for j, ft in enumerate(spec.get("flashes", [])):
         fc.append(f"{cur}drawbox=c=white@0.8:t=fill:enable='between(t,{ft},{ft+0.067})',"
                   f"drawbox=c=white@0.35:t=fill:enable='between(t,{ft+0.067},{ft+0.15})'[f{j}]")
@@ -140,7 +157,7 @@ def build(name, spec, src_dir, out_dir):
               f"fade=t=out:st={total-0.8:.3f}:d=0.8,format=yuv420p[vout]")
 
     # audio: music + voiceover (ducked)
-    ai = n + len(spec["cards"])
+    ai = n + len(spec["cards"]) + len(extra_inputs)
     mfile, mstart = spec["music"]
     mpath = mfile if os.path.isabs(mfile) else (os.path.join(HERE, mfile) if mfile.startswith("music/")
                                                else os.path.join(src_dir, mfile))

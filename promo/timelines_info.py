@@ -31,7 +31,7 @@ info = {
     "grade": "cinematic",
     "card_fade": 0.3, "card_slide": 40, "fade_in": 0.5,
     "music": ("music/info_groove.mp3", 0.0),
-    "vo": "vo/vo_info_paaro.mp3", "vo_delay": 0.5,
+    "vo": "vo/vo_info_paaro_nolink.mp3", "vo_delay": 0.5,
     "duck": (0.03, 8, 0.35, 1.8),  # voice ~12 dB above music
     "shots": [
         # 0.0  Jai Jinendra / aa raha hai
@@ -97,13 +97,15 @@ info = {
         (28.9, 31.0, win_card("ENTRY", "AUR ENTRY?", "BILKUL FREE!", "Sabke liye khula darbar",
                               pill_color="green", head_size=96), 0),
         (31.2, 34.3, {"els": [{"k": "frame"},
-                              {"k": "kicker", "text": "JOIN US LIVE", "y": 620, "size": 44, "spacing": 8},
-                              {"k": "divider", "y": 690},
-                              {"k": "pill", "text": "ENTRY BILKUL FREE!", "y": 860, "color": "green",
+                              {"k": "kicker", "text": "JOIN US LIVE", "y": 500, "size": 44, "spacing": 8},
+                              {"k": "divider", "y": 570},
+                              {"k": "pill", "text": "ENTRY BILKUL FREE!", "y": 700, "color": "green",
                                "size": 64, "font": "Anton-Regular.ttf", "spacing": 3, "pad": 60},
-                              {"k": "sub", "text": "Passes register karne ke liye", "y": 1010, "size": 44},
-                              {"k": "sub", "text": "LINK CAPTION MEIN HAI", "y": 1080, "size": 52,
-                               "font": "Poppins-ExtraBold.ttf", "fill": (255, 228, 150), "spacing": 2}]}, 0),
+                              {"k": "sub", "text": "Passes register karo iss URL par", "y": 845, "size": 46,
+                               "font": "Poppins-ExtraBold.ttf", "fill": (255, 228, 150), "spacing": 1}],
+                      # URL popup pops in when the VO says the URL
+                      "popup": {"t": 32.0, "cy": 1130, "url": "nakodadham.org",
+                                "label": "FREE PASSES", "button": "REGISTER NOW"}}, 0),
         (34.5, 39.6, {"els": [{"k": "frame"},
                               {"k": "kicker", "text": "SAVE  •  SHARE  •  PARIVAAR KE SAATH AAO", "y": 560, "size": 30, "spacing": 3},
                               {"k": "sub", "text": "Iss baar saal ki pehli shaam — Bhakti ke naam!", "y": 625, "size": 34},
@@ -114,7 +116,7 @@ info = {
                               {"k": "sub", "text": "1 JAN 2027  |  6:30 PM ONWARDS", "y": 1225, "size": 50,
                                "font": "Anton-Regular.ttf", "spacing": 2},
                               {"k": "sub", "text": "NAKODA DHAM SEVA SANSTHAN, PADAASALI", "y": 1295, "size": 32},
-                              {"k": "pill", "text": "FREE PASSES  •  LINK IN CAPTION", "y": 1400, "size": 32}]}, 0),
+                              {"k": "pill", "text": "FREE PASSES  •  NAKODADHAM.ORG", "y": 1400, "size": 32}]}, 0),
     ],
     "flashes": [],
 }
