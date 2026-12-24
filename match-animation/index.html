@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burning Match</title>
+<style>
+  html,body{margin:0;height:100%;background:#050406;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;cursor:pointer}
+  p{color:#ccc;font:16px system-ui;padding:2rem}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A match ignites, burns down and goes out in a wisp of smoke. Click to replay."></canvas>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 R;   // resolution in pixels
+uniform float T;  // time in seconds, 0..5
+
+// ---- Timeline (seconds) ----
+const float IGNITE = 0.45;
+const float DIE    = 3.75;
+const float OUT    = 4.15;
+
+float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
+float hash2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash2(i),hash2(i+vec2(1,0)),f.x),
+             mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),f.x),f.y);
+}
+float fbm(vec2 p){
+  float s=0., a=.5;
+  for(int i=0;i<4;i++){ s+=a*noise(p); p=p*2.03+17.; a*=.5; }
+  return s;
+}
+
+const float HEAD = 0.02;                       // y of the match head
+float front(){ return mix(-.03,-.50,smoothstep(IGNITE+.2,DIE+.1,T)); } // burn line
+// Charred wood curls sideways as it burns
+float bend(float y){ float d=max(y-front(),0.); return .42*d*d; }
+
+void main(){
+  vec2 p=(2.*gl_FragCoord.xy-R)/min(R.y,R.x*1.25);
+  p.y-=.12;
+
+  float lit  = smoothstep(IGNITE,IGNITE+.12,T)*(1.-smoothstep(DIE,OUT,T));
+  float flare= smoothstep(IGNITE,IGNITE+.10,T)*exp(-max(T-IGNITE-.12,0.)*4.5);
+  float flick= .9+.2*(noise(vec2(T*9.,3.))-.5)+.12*(noise(vec2(T*23.,8.))-.5);
+  float fy   = front();
+  float tipX = bend(HEAD);
+
+  // ---- Background and glow ----
+  vec2 lc=vec2(tipX*.6, mix(fy,HEAD,.5)+.22);  // light centre
+  float ld=length((p-lc)*vec2(1.,.85));
+  float L=lit*flick*(1.+1.6*flare);
+  vec3 col=vec3(.014,.013,.020)*(1.3-.5*length(p));
+  col+=vec3(1.,.36,.09)*L*(.17*exp(-ld*2.1)+.20*exp(-ld*ld*9.));
+
+  // ---- Wooden stick ----
+  float w=.027;
+  float x=p.x-bend(p.y);
+  float charNoise=.035*(fbm(vec2(p.x*45.,3.))-.5)+.02*(noise(p*60.)-.5);
+  float burnt=smoothstep(-.03,.025,p.y-fy+charNoise)*smoothstep(IGNITE,IGNITE+.4,T);
+  float ws=w*(1.-.28*burnt+.10*burnt*(noise(vec2(p.y*38.,1.))-.5));
+  float aa=2./min(R.y,R.x*1.25);
+  float stick=(1.-smoothstep(ws-aa,ws+aa,abs(x)))*step(p.y,HEAD);
+  float nx=clamp(x/ws,-1.,1.);
+  float round_=sqrt(max(1.-nx*nx,0.));
+  float grain=fbm(vec2(x*150.,p.y*5.));
+  vec3 wood=mix(vec3(.60,.40,.22),vec3(.86,.66,.42),grain);
+  float crack=smoothstep(.45,.75,noise(vec2(x*50.,p.y*75.)));
+  vec3 coal=vec3(.030,.026,.026)+.035*crack;
+  float toast=smoothstep(-.13,0.,p.y-fy)*smoothstep(IGNITE,IGNITE+.4,T);
+  wood*=mix(vec3(1.),vec3(.42,.25,.14),toast);
+  float key=.10+.10*max(0.,-nx*.6+round_*.6);        // cool ambient key light
+  vec3 light=vec3(.75,.82,1.)*key*1.5
+            +vec3(1.,.60,.28)*L*1.5*exp(-max(fy-p.y,0.)*2.3)*(.35+.65*round_);
+  vec3 sc=mix(wood,coal,burnt)*light;
+  // Glowing burn line, then embers after the flame dies
+  float after=smoothstep(DIE,OUT,T);
+  float ember=lit*.9*exp(-pow((p.y-fy-.01)/.022,2.));
+  float breathe=.65+.35*noise(vec2(T*5.,p.y*9.));
+  ember+=after*exp(-max(T-OUT,0.)*1.5)*breathe*burnt*(1.-.55*crack)
+        *(exp(-pow((p.y-fy-.05)/.07,2.))+.10);
+  sc+=vec3(1.,.23,.035)*ember*1.25*(.4+.6*noise(vec2(x*90.,p.y*70.-T)));
+  col=mix(col,sc,stick);
+
+  // ---- Match head ----
+  vec2 hp=p-vec2(tipX,HEAD+.02);
+  float used=smoothstep(IGNITE,IGNITE+.55,T);
+  vec2 hr=vec2(.047,.070)*(1.-.16*used);
+  float hn=(fbm(p*42.)-.5)*mix(.10,.34,used);
+  float hd=length(hp/hr)+hn*.45;
+  float head=1.-smoothstep(1.-aa*20.,1.+aa*20.,hd);
+  vec2 hu=hp/hr; float hz=sqrt(max(1.-dot(hu,hu),0.));
+  float hdiff=max(dot(normalize(vec3(hu,hz+.05)),normalize(vec3(-.5,.6,.65))),0.);
+  vec3 red=vec3(.62,.07,.05)*(.72+.55*fbm(p*90.));
+  vec3 hc=mix(red,vec3(.035,.03,.03)*(.6+1.4*fbm(p*70.)),used)*(.16+.75*hdiff)*(1.+1.2*L*(1.-.6*used));
+  hc+=vec3(1.,.24,.04)*after*exp(-max(T-OUT,0.)*2.2)*breathe*smoothstep(.5,.72,fbm(p*38.+4.))*1.6;
+  hc+=vec3(1.,.5,.16)*flare*1.6;
+  col=mix(col,hc,head);
+
+  // ---- Flame ----
+  float grow=smoothstep(IGNITE,IGNITE+.35,T);
+  float die=1.-smoothstep(DIE,OUT,T);
+  float base=mix(HEAD-.07,fy-.045,smoothstep(IGNITE+.2,IGNITE+.9,T));
+  base=mix(base,HEAD-.05,(1.-die)*.55);
+  float top=HEAD+(.50+.10*flick+.12*(noise(vec2(T*4.,5.))-.5)+.16*flare)*mix(.35,1.,grow);
+  float H=max((top-base)*mix(.30,1.,die),.02);
+  float v=(p.y-base)/H;
+  if(lit>.001 && v>-.1 && v<1.35){
+    float vc=clamp(v,0.,1.);
+    // Turbulence scrolls upward and strengthens toward the tip
+    float n1=fbm(vec2(p.x*2.6+3.,p.y*2.6-T*3.1))-.5;
+    float n2=fbm(vec2(p.x*7.+9.,p.y*5.-T*5.2))-.5;
+    float sway=.05*sin(T*2.7)+.03*sin(T*6.1+1.);
+    float fx=p.x-.8*bend(min(p.y,HEAD+.04))-sway*vc*vc
+            -n1*.24*vc*vc-n2*(.04+.22*flare)*vc;
+    float W=(.150+.075*flare)*mix(.60,1.,die);
+    float prof=pow(vc,.42)*pow(1.-vc,.80)*1.75;    // teardrop profile
+    float fw=max(W*prof,.0005);
+    float d=1.-abs(fx)/fw;                          // 1 at core, 0 at edge
+    float body=smoothstep(0.,.42,d)*smoothstep(0.,.05,v)*(1.-smoothstep(.86,1.,v));
+    float heat=clamp(d,0.,1.)*(1.-.50*vc)+.12;
+    vec3 fc=mix(vec3(.95,.20,.02),vec3(1.,.55,.10),smoothstep(.05,.36,heat));
+    fc=mix(fc,vec3(1.,.86,.46),smoothstep(.28,.62,heat));
+    fc=mix(fc,vec3(1.,.97,.84),smoothstep(.55,.95,heat));
+    // Thin near the fuel so the charred stick shows through
+    float a=body*mix(.30,1.,smoothstep(.10,.50,vc));
+    a=mix(a,body,flare);
+    fc=mix(fc*vec3(1.,.62,.30),fc,max(smoothstep(.08,.45,vc),flare));
+    // Charred wood and head stay as a dark silhouette inside the flame
+    float solid=max(stick*burnt,head*used);
+    a*=1.-solid*(1.-flare)*mix(.90,.74,smoothstep(.25,.75,vc));
+    col=mix(col,fc*1.08,a*lit*.95);
+    // Blue skirt at the base
+    float rim=smoothstep(-.12,.12,d)*(1.-smoothstep(.12,.75,d));
+    col+=vec3(.08,.22,.95)*rim*lit*(1.-flare)*smoothstep(0.,.03,v)*(1.-smoothstep(.05,.26,v))*.75;
+    // Soft halo
+    col+=vec3(1.,.38,.08)*exp(-max(abs(fx)-fw,0.)*17.)*.20*lit*smoothstep(-.1,.3,v)*(1.-smoothstep(.6,1.35,v));
+  }
+
+  // ---- Sparks thrown off at ignition ----
+  float st=T-IGNITE;
+  if(st>0. && st<1.1){
+    for(int i=0;i<36;i++){
+      float k=float(i), life=.35+.7*hash(k+.3), q=st-.12*hash(k+7.);
+      if(q<0.||q>life) continue;
+      float an=mix(.1,3.04,hash(k+1.7)), sp=.5+1.25*hash(k+4.1);
+      vec2 vel=vec2(cos(an),sin(an))*sp;
+      float drag=(1.-exp(-2.6*q))/2.6;
+      vec2 sp0=vec2(0.,HEAD+.03)+vel*drag-vec2(0.,.55*q*q);
+      vec2 dir=normalize(vel*exp(-2.6*q)-vec2(0.,1.1*q));
+      vec2 r=p-sp0; float al=dot(r,dir); al-=clamp(al,-.035,0.);
+      float dd=length(vec2(al,dot(r,vec2(-dir.y,dir.x))));
+      float f=1.-q/life;
+      col+=vec3(1.,.62,.22)*f*(exp(-dd*dd*90000.)*1.6+exp(-dd*90.)*.12);
+    }
+  }
+
+  // ---- Smoke after the flame goes out ----
+  float s=T-(DIE+.22);
+  if(s>0.){
+    float h=p.y-(HEAD+.06);
+    float reach=s*1.15;
+    if(h>-.03){
+      float hh=max(h,0.);
+      float amp=.16*smoothstep(0.,.9,hh);
+      float smoke=0.;
+      for(int i=0;i<3;i++){
+        float k=float(i);
+        float cx=tipX+amp*(sin(hh*6.5-T*4.+k*.55)+.8*(fbm(vec2(hh*3.-T*1.6,k*.35+2.))-.5));
+        float sw=.007+.055*hh+.012*k*hh;
+        float dx=(p.x-cx)/sw;
+        smoke+=exp(-dx*dx)*(.55-.12*k)/(1.+2.2*hh);
+      }
+      smoke*=.55+.9*fbm(vec2(p.x*9.,p.y*5.-T*3.));
+      smoke*=smoothstep(-.03,.02,h)*(1.-smoothstep(reach*.55,reach+.02,h));
+      col+=vec3(.50,.53,.60)*smoke*.62*smoothstep(0.,.2,s);
+    }
+  }
+
+  // ---- Finish: vignette, soft fades so the loop is seamless, dither ----
+  col*=1.-.22*dot(p*.75,p*.75);
+  col=max(col,0.); col=mix(col,1.-exp(-col*1.6),.45);
+  col*=smoothstep(0.,.18,T)*(1.-smoothstep(4.75,4.99,T));
+  col=pow(col,vec3(.90));
+  col+=(hash2(gl_FragCoord.xy+T*61.)-.5)/160.;
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+<script>
+const DURATION = 5;
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', {preserveDrawingBuffer:true, antialias:false});
+if (!gl) {
+  document.body.innerHTML = '<p>This animation needs WebGL, which is turned off in this browser.</p>';
+} else {
+  const shader = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent.trim()));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a');
+  gl.vertexAttribPointer(gl.getAttribLocation(prog,'a'), 2, gl.FLOAT, false, 0, 0);
+  const uR = gl.getUniformLocation(prog,'R'), uT = gl.getUniformLocation(prog,'T');
+
+  // Every frame depends only on t, so any moment can be drawn exactly.
+  window.renderAt = t => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(innerWidth*dpr), h = Math.round(innerHeight*dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(uR, w, h); gl.uniform1f(uT, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  if (!location.hash.includes('manual')) {   // #manual: frames are driven by renderAt()
+    let start = performance.now();
+    canvas.onclick = () => start = performance.now();
+    const loop = now => { renderAt((Math.max(now-start,0)/1000) % DURATION); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+}
+</script>
+</body>
+</html>
