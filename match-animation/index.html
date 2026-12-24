@@ -15,12 +15,13 @@
 <script id="fs" type="x-shader/x-fragment">
 precision highp float;
 uniform vec2 R;   // resolution in pixels
-uniform float T;  // time in seconds, 0..5
+uniform float T;  // time in seconds, 0..10
 
 // ---- Timeline (seconds) ----
-const float IGNITE = 0.45;
-const float DIE    = 3.75;
-const float OUT    = 4.15;
+const float IGNITE = 0.90;
+const float DIE    = 7.30;
+const float OUT    = 7.90;
+const float END    = 10.0;
 
 float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
 float hash2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -36,17 +37,28 @@ float fbm(vec2 p){
 }
 
 const float HEAD = 0.02;                       // y of the match head
-float front(){ return mix(-.03,-.50,smoothstep(IGNITE+.2,DIE+.1,T)); } // burn line
+float front(){ return mix(-.03,-.56,smoothstep(IGNITE-.6,DIE+.5,T)*smoothstep(IGNITE,IGNITE+1.2,T)); } // burn line
 // Charred wood curls sideways as it burns
-float bend(float y){ float d=max(y-front(),0.); return .42*d*d; }
+float bend(float y){ float d=max(y-front(),0.); return .40*d*d; }
 
 void main(){
   vec2 p=(2.*gl_FragCoord.xy-R)/min(R.y,R.x*1.25);
   p.y-=.12;
+  // Camera: starts close on the head, pulls back for the burn, drifts in on the smoke
+  float zoom=mix(1.50,1.,smoothstep(.2,3.2,T))+.20*smoothstep(DIE-.3,END+.6,T);
+  vec2 focus=vec2(0.,HEAD+.03);
+  p=focus+(p-focus)/zoom;
+  p.x+=.05*smoothstep(DIE-1.,END,T);
+  float jolt=smoothstep(IGNITE,IGNITE+.03,T)*exp(-max(T-IGNITE,0.)*9.);
+  p+=.010*jolt*vec2(sin(T*95.),cos(T*83.));
 
   float lit  = smoothstep(IGNITE,IGNITE+.12,T)*(1.-smoothstep(DIE,OUT,T));
-  float flare= smoothstep(IGNITE,IGNITE+.10,T)*exp(-max(T-IGNITE-.12,0.)*4.5);
+  float flare= smoothstep(IGNITE,IGNITE+.10,T)*exp(-max(T-IGNITE-.15,0.)*3.0);
   float flick= .9+.2*(noise(vec2(T*9.,3.))-.5)+.12*(noise(vec2(T*23.,8.))-.5);
+  // The flame gutters and struggles before it dies
+  float weak=smoothstep(DIE-1.3,DIE,T);
+  float gut=1.-weak*(.18+.42*noise(vec2(T*6.5,21.)));
+  flick*=mix(1.,gut,.6);
   float fy   = front();
   float tipX = bend(HEAD);
 
@@ -55,7 +67,8 @@ void main(){
   float ld=length((p-lc)*vec2(1.,.85));
   float L=lit*flick*(1.+1.6*flare);
   vec3 col=vec3(.014,.013,.020)*(1.3-.5*length(p));
-  col+=vec3(1.,.36,.09)*L*(.17*exp(-ld*2.1)+.20*exp(-ld*ld*9.));
+  float haze=.72+.56*fbm(p*1.7+vec2(T*.06,-T*.16));
+  col+=vec3(1.,.36,.09)*L*haze*(.17*exp(-ld*2.1)+.20*exp(-ld*ld*9.));
 
   // ---- Wooden stick ----
   float w=.027;
@@ -63,7 +76,7 @@ void main(){
   float charNoise=.035*(fbm(vec2(p.x*45.,3.))-.5)+.02*(noise(p*60.)-.5);
   float burnt=smoothstep(-.03,.025,p.y-fy+charNoise)*smoothstep(IGNITE,IGNITE+.4,T);
   float ws=w*(1.-.28*burnt+.10*burnt*(noise(vec2(p.y*38.,1.))-.5));
-  float aa=2./min(R.y,R.x*1.25);
+  float aa=2./min(R.y,R.x*1.25)/zoom;
   float stick=(1.-smoothstep(ws-aa,ws+aa,abs(x)))*step(p.y,HEAD);
   float nx=clamp(x/ws,-1.,1.);
   float round_=sqrt(max(1.-nx*nx,0.));
@@ -73,7 +86,7 @@ void main(){
   vec3 coal=vec3(.030,.026,.026)+.035*crack;
   float toast=smoothstep(-.13,0.,p.y-fy)*smoothstep(IGNITE,IGNITE+.4,T);
   wood*=mix(vec3(1.),vec3(.42,.25,.14),toast);
-  float key=.10+.10*max(0.,-nx*.6+round_*.6);        // cool ambient key light
+  float key=.13+.15*max(0.,-nx*.6+round_*.6);        // cool ambient key light
   vec3 light=vec3(.75,.82,1.)*key*1.5
             +vec3(1.,.60,.28)*L*1.5*exp(-max(fy-p.y,0.)*2.3)*(.35+.65*round_);
   vec3 sc=mix(wood,coal,burnt)*light;
@@ -81,7 +94,7 @@ void main(){
   float after=smoothstep(DIE,OUT,T);
   float ember=lit*.9*exp(-pow((p.y-fy-.01)/.022,2.));
   float breathe=.65+.35*noise(vec2(T*5.,p.y*9.));
-  ember+=after*exp(-max(T-OUT,0.)*1.5)*breathe*burnt*(1.-.55*crack)
+  ember+=after*exp(-max(T-OUT,0.)*.75)*breathe*burnt*(1.-.55*crack)
         *(exp(-pow((p.y-fy-.05)/.07,2.))+.10);
   sc+=vec3(1.,.23,.035)*ember*1.25*(.4+.6*noise(vec2(x*90.,p.y*70.-T)));
   col=mix(col,sc,stick);
@@ -97,7 +110,7 @@ void main(){
   float hdiff=max(dot(normalize(vec3(hu,hz+.05)),normalize(vec3(-.5,.6,.65))),0.);
   vec3 red=vec3(.62,.07,.05)*(.72+.55*fbm(p*90.));
   vec3 hc=mix(red,vec3(.035,.03,.03)*(.6+1.4*fbm(p*70.)),used)*(.16+.75*hdiff)*(1.+1.2*L*(1.-.6*used));
-  hc+=vec3(1.,.24,.04)*after*exp(-max(T-OUT,0.)*2.2)*breathe*smoothstep(.5,.72,fbm(p*38.+4.))*1.6;
+  hc+=vec3(1.,.24,.04)*after*exp(-max(T-OUT,0.)*.95)*breathe*smoothstep(.5,.72,fbm(p*38.+4.))*1.6;
   hc+=vec3(1.,.5,.16)*flare*1.6;
   col=mix(col,hc,head);
 
@@ -106,7 +119,7 @@ void main(){
   float die=1.-smoothstep(DIE,OUT,T);
   float base=mix(HEAD-.07,fy-.045,smoothstep(IGNITE+.2,IGNITE+.9,T));
   base=mix(base,HEAD-.05,(1.-die)*.55);
-  float top=HEAD+(.50+.10*flick+.12*(noise(vec2(T*4.,5.))-.5)+.16*flare)*mix(.35,1.,grow);
+  float top=HEAD+(mix(.54,.42,smoothstep(3.,DIE,T))*gut+.10*flick+.12*(noise(vec2(T*4.,5.))-.5)+.10*flare)*mix(.42,1.,smoothstep(IGNITE,IGNITE+1.0,T));
   float H=max((top-base)*mix(.30,1.,die),.02);
   float v=(p.y-base)/H;
   if(lit>.001 && v>-.1 && v<1.35){
@@ -114,13 +127,19 @@ void main(){
     // Turbulence scrolls upward and strengthens toward the tip
     float n1=fbm(vec2(p.x*2.6+3.,p.y*2.6-T*3.1))-.5;
     float n2=fbm(vec2(p.x*7.+9.,p.y*5.-T*5.2))-.5;
-    float sway=.05*sin(T*2.7)+.03*sin(T*6.1+1.);
-    float fx=p.x-.8*bend(min(p.y,HEAD+.04))-sway*vc*vc
+    float sway=.06*sin(T*1.7)+.035*sin(T*4.3+1.)+.09*weak*(noise(vec2(T*3.5,40.))-.5);
+    // Flame hugs the curling stick, then eases back to vertical above the head
+    float above=max(p.y-HEAD,0.), slope=.80*max(HEAD-fy,0.);
+    float spine=bend(min(p.y,HEAD))+slope*.10*(1.-exp(-above/.10));
+    float fx=p.x-.85*spine-sway*vc*vc
             -n1*.24*vc*vc-n2*(.04+.22*flare)*vc;
     float W=(.150+.075*flare)*mix(.60,1.,die);
     float prof=pow(vc,.42)*pow(1.-vc,.80)*1.75;    // teardrop profile
     float fw=max(W*prof,.0005);
     float d=1.-abs(fx)/fw;                          // 1 at core, 0 at edge
+    // Erode the tip so tongues tear away and rise
+    float tear=noise(vec2(p.x*8.+T*.7,p.y*6.5-T*6.4));
+    d-=smoothstep(.52,1.,vc)*max(tear-.42,0.)*2.4;
     float body=smoothstep(0.,.42,d)*smoothstep(0.,.05,v)*(1.-smoothstep(.86,1.,v));
     float heat=clamp(d,0.,1.)*(1.-.50*vc)+.12;
     vec3 fc=mix(vec3(.95,.20,.02),vec3(1.,.55,.10),smoothstep(.05,.36,heat));
@@ -132,20 +151,21 @@ void main(){
     fc=mix(fc*vec3(1.,.62,.30),fc,max(smoothstep(.08,.45,vc),flare));
     // Charred wood and head stay as a dark silhouette inside the flame
     float solid=max(stick*burnt,head*used);
+    fc=mix(fc,vec3(1.,.40,.10),solid*(1.-flare)*.8);
     a*=1.-solid*(1.-flare)*mix(.90,.74,smoothstep(.25,.75,vc));
     col=mix(col,fc*1.08,a*lit*.95);
     // Blue skirt at the base
     float rim=smoothstep(-.12,.12,d)*(1.-smoothstep(.12,.75,d));
     col+=vec3(.08,.22,.95)*rim*lit*(1.-flare)*smoothstep(0.,.03,v)*(1.-smoothstep(.05,.26,v))*.75;
     // Soft halo
-    col+=vec3(1.,.38,.08)*exp(-max(abs(fx)-fw,0.)*17.)*.20*lit*smoothstep(-.1,.3,v)*(1.-smoothstep(.6,1.35,v));
+    col+=vec3(1.,.38,.08)*(exp(-max(abs(fx)-fw,0.)*17.)*.20+exp(-max(abs(fx)-fw,0.)*5.)*.07)*lit*smoothstep(-.1,.3,v)*(1.-smoothstep(.6,1.35,v));
   }
 
   // ---- Sparks thrown off at ignition ----
   float st=T-IGNITE;
-  if(st>0. && st<1.1){
-    for(int i=0;i<36;i++){
-      float k=float(i), life=.35+.7*hash(k+.3), q=st-.12*hash(k+7.);
+  if(st>0. && st<1.9){
+    for(int i=0;i<64;i++){
+      float k=float(i), life=.35+.85*hash(k+.3), q=st-.75*hash(k+7.)*hash(k+7.);
       if(q<0.||q>life) continue;
       float an=mix(.1,3.04,hash(k+1.7)), sp=.5+1.25*hash(k+4.1);
       vec2 vel=vec2(cos(an),sin(an))*sp;
@@ -159,39 +179,56 @@ void main(){
     }
   }
 
+  // ---- Tiny embers carried up by the hot air ----
+  for(int i=0;i<12;i++){
+    float k=float(i), per=1.7+1.3*hash(k+50.);
+    float u=(T-IGNITE-.7)/per+hash(k+61.), cyc=floor(u), q=fract(u);
+    float born=T-q*per;                       // only ones born while the flame burns
+    if(born<IGNITE+.6||born>DIE) continue;
+    float id=k*13.+cyc*7.;
+    vec2 e=vec2(tipX*.8+.12*(hash(id)-.5)+(.10+.30*q)*(noise(vec2(q*3.+id,id))-.5)*1.6,
+                mix(fy,HEAD,hash(id+3.))+q*(.75+.5*hash(id+5.)));
+    float dd=length(p-e), f=smoothstep(0.,.1,q)*pow(1.-q,1.4)*(.5+.5*noise(vec2(T*14.,id)));
+    col+=vec3(1.,.42,.10)*f*(exp(-dd*dd*70000.)*1.5+exp(-dd*70.)*.10);
+  }
+
   // ---- Smoke after the flame goes out ----
-  float s=T-(DIE+.22);
+  float s=T-(DIE+.35);
   if(s>0.){
-    float h=p.y-(HEAD+.06);
-    float reach=s*1.15;
-    if(h>-.03){
+    float h=p.y-(HEAD+.07);
+    float reach=.75*s+.10*s*s;
+    if(h>-.04){
       float hh=max(h,0.);
-      float amp=.16*smoothstep(0.,.9,hh);
+      float grow_=smoothstep(0.,.75,hh);
       float smoke=0.;
-      for(int i=0;i<3;i++){
+      // Several strands with drifting phases fold over each other like a thin sheet
+      for(int i=0;i<6;i++){
         float k=float(i);
-        float cx=tipX+amp*(sin(hh*6.5-T*4.+k*.55)+.8*(fbm(vec2(hh*3.-T*1.6,k*.35+2.))-.5));
-        float sw=.007+.055*hh+.012*k*hh;
+        float ph=hh*7.5-T*3.1;
+        float cx=tipX+grow_*(.085*sin(ph+k*.42*grow_)+.045*sin(ph*1.9+k*.75+1.)
+                 +.26*(fbm(vec2(hh*2.2-T*.95,k*.16+2.))-.47));
+        float sw=.006+.020*hh+.009*k*hh;
         float dx=(p.x-cx)/sw;
-        smoke+=exp(-dx*dx)*(.55-.12*k)/(1.+2.2*hh);
+        smoke+=exp(-dx*dx)*.30/(1.+1.5*hh);
       }
-      smoke*=.55+.9*fbm(vec2(p.x*9.,p.y*5.-T*3.));
-      smoke*=smoothstep(-.03,.02,h)*(1.-smoothstep(reach*.55,reach+.02,h));
-      col+=vec3(.50,.53,.60)*smoke*.62*smoothstep(0.,.2,s);
+      smoke*=.45+1.1*fbm(vec2(p.x*7.,p.y*4.-T*2.2));
+      smoke*=smoothstep(-.04,.02,h)*(1.-smoothstep(reach*.5,reach+.03,h));
+      vec3 sm=mix(vec3(.85,.50,.32),vec3(.52,.57,.68),smoothstep(0.,.16,hh));
+      col+=sm*smoke*.80*smoothstep(0.,.3,s)*(1.-.45*smoothstep(1.2,2.4,s));
     }
   }
 
   // ---- Finish: vignette, soft fades so the loop is seamless, dither ----
   col*=1.-.22*dot(p*.75,p*.75);
   col=max(col,0.); col=mix(col,1.-exp(-col*1.6),.45);
-  col*=smoothstep(0.,.18,T)*(1.-smoothstep(4.75,4.99,T));
+  col*=smoothstep(0.,.45,T)*(1.-smoothstep(END-.55,END-.03,T));
   col=pow(col,vec3(.90));
-  col+=(hash2(gl_FragCoord.xy+T*61.)-.5)/160.;
+  col+=(hash2(gl_FragCoord.xy+T*61.)-.5)/110.;
   gl_FragColor=vec4(col,1.);
 }
 </script>
 <script>
-const DURATION = 5;
+const DURATION = 10;
 const canvas = document.getElementById('c');
 const gl = canvas.getContext('webgl', {preserveDrawingBuffer:true, antialias:false});
 if (!gl) {
