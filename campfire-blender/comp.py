@@ -153,7 +153,7 @@ class Shot:
             s.P={k:rd(f'{name}_{k}') for k in('low','left','right','moon','ember')}; off=0 if name=='C' else L.SHOTS['C']; s.off=off
             def sp(f,r,sub):
                 ff=f+off; burst=14*np.exp(-((ff-30)/5.)**2)+16*np.exp(-((ff-112)/6.)**2)+18*np.exp(-((ff-178)/7.)**2); n=r.poisson((2.4+.7*burst)/sub); a=r.uniform(0,6.28,n); q=.22*np.sqrt(r.uniform(0,1,n))
-                return np.stack([q*np.cos(a),q*np.sin(a),r.uniform(.08,.6,n)],1),np.stack([r.normal(0,.28,n),r.normal(0,.28,n),r.uniform(.8,2.3,n)],1),r.uniform(.7,3.4,n),r.uniform(.0008,.0022,n)*(.7 if name=='C' else 1)
+                return np.stack([q*np.cos(a),q*np.sin(a),r.uniform(.08,.6,n)],1),np.stack([r.normal(0,.28,n),r.normal(0,.28,n),r.uniform(.8,2.3,n)],1),r.uniform(.7,3.4,n),r.uniform(.0008,.0022,n)*(.40 if name=='C' else 1)
             s.sp=Sparks(L.SHOTS[name],sp,.85,.75,2.0,3.2,seed=8+off,warm=50)
             c=s.cam0; yy,xx=np.mgrid[0:c.h,0:c.w].astype('f4'); a=(xx+.5-c.w/2)/c.fpx; b=(c.h/2-yy-.5)/c.fpx; Pw=c.pos+s.depth[...,None]*(c.f+a[...,None]*c.r+b[...,None]*c.u)
             fall=cv2.GaussianBlur((1+(6. if name=='D' else 2.)*L.ss(.5,2.6,np.linalg.norm(Pw-[0,0,.3],axis=-1))).astype('f4'),(0,0),2)[...,None]   # bounce-light cheat: lifts the camp, not the logs
