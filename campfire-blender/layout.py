@@ -67,6 +67,13 @@ def cam_D(f):
     d=ss(-25,195,f); return Cam([.70-.35*d,-3.75-.75*d,.80+.35*d],[.10,0,.72+.25*d],30)
 CAMD0=cam_D(84); CAMD0=Cam(CAMD0.pos,CAMD0.tgt+[0,0,.08],CAMD0.lens)   # the plate was framed slightly higher
 
+def shot_cam(name,f):
+    """Camera used in the final frame: the plate camera plus a restrained part of the planned move."""
+    c0,c=(CAMB0,cam_B(f)) if name=='B' else (CAMC0,cam_C(f)) if name=='C' else (CAMD0,cam_D(f))
+    k={'B':.40,'C':.32,'D':np.array([.35,.75,.6])}[name]
+    if name=='D': c0t=c0.tgt-[0,0,.045]
+    else: c0t=c0.tgt
+    return Cam(c0.pos+k*(c.pos-c0.pos),c0t+k*(c.tgt-c0t),c.lens*(1.03 if name!='D' else 1.035))
 rng=np.random.default_rng(11)
 LOGS=[]                                       # (base, tip, radius)
 for i in range(9):

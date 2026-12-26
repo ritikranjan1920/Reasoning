@@ -153,7 +153,7 @@ class Shot:
             s.P={k:rd(f'{name}_{k}') for k in('low','left','right','moon','ember')}; off=0 if name=='C' else L.SHOTS['C']; s.off=off
             def sp(f,r,sub):
                 ff=f+off; burst=14*np.exp(-((ff-30)/5.)**2)+16*np.exp(-((ff-112)/6.)**2)+18*np.exp(-((ff-178)/7.)**2); n=r.poisson((2.4+.7*burst)/sub); a=r.uniform(0,6.28,n); q=.22*np.sqrt(r.uniform(0,1,n))
-                return np.stack([q*np.cos(a),q*np.sin(a),r.uniform(.08,.6,n)],1),np.stack([r.normal(0,.28,n),r.normal(0,.28,n),r.uniform(.8,2.3,n)],1),r.uniform(.7,3.4,n),r.uniform(.0008,.0022,n)
+                return np.stack([q*np.cos(a),q*np.sin(a),r.uniform(.08,.6,n)],1),np.stack([r.normal(0,.28,n),r.normal(0,.28,n),r.uniform(.8,2.3,n)],1),r.uniform(.7,3.4,n),r.uniform(.0008,.0022,n)*(.7 if name=='C' else 1)
             s.sp=Sparks(L.SHOTS[name],sp,.85,.75,2.0,3.2,seed=8+off,warm=50)
             c=s.cam0; yy,xx=np.mgrid[0:c.h,0:c.w].astype('f4'); a=(xx+.5-c.w/2)/c.fpx; b=(c.h/2-yy-.5)/c.fpx; Pw=c.pos+s.depth[...,None]*(c.f+a[...,None]*c.r+b[...,None]*c.u)
             fall=cv2.GaussianBlur((1+(6. if name=='D' else 2.)*L.ss(.5,2.6,np.linalg.norm(Pw-[0,0,.3],axis=-1))).astype('f4'),(0,0),2)[...,None]   # bounce-light cheat: lifts the camp, not the logs
@@ -163,7 +163,8 @@ class Shot:
         s.len=L.SHOTS[name]
     def warp(s,cam,t,hz=None):
         c=s.cam0; mx=np.empty((H,W),'f4');my=np.empty((H,W),'f4'); dd=s.depth
-        warpmap(cv2.blur(np.minimum(dd,400),(5,5)),c.pos,c.r,c.u,c.f,c.fpx,c.w,c.h,cam.pos,cam.r,cam.u,cam.f,cam.fpx,W,H,mx,my); s.m=(mx,my)
+        if not hasattr(s,'ds'): s.ds=(1/cv2.GaussianBlur(1/np.minimum(dd,400),(0,0),{'B':60,'C':55,'D':110}[s.n])).astype('f4')   # smooth disparity: parallax without tearing
+        warpmap(s.ds,c.pos,c.r,c.u,c.f,c.fpx,c.w,c.h,cam.pos,cam.r,cam.u,cam.f,cam.fpx,W,H,mx,my); s.m=(mx,my)
         z=cv2.remap(dd,mx,my,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)
         if hz is not None: mx=(mx+hz[0]).astype('f4');my=(my+hz[1]).astype('f4')
         return lambda im:cv2.remap(im.astype('f4'),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE),z
@@ -198,7 +199,7 @@ class Shot:
                 m=np.exp(-((u-sw)/w)**2)*L.ss(.2,1.2,v)*(1-L.ss(a*.10,a*.10+1.6,v))*np.clip(dn,0,1)*(1-L.ss(30,85,a)); im+=m[...,None]*np.array([.20,.135,.10],'f4')*(.3+.9*fl)+m[...,None]*np.array([.02,.028,.045],'f4')
             return grade(im,f,1.0*L.ss(0,10,f))
         if s.n=='B':
-            cam=L.cam_B(f); g=f-L.TOUCH; hz=s.haze(cam,[0,-.02,.07],.07,.30,t,3.*L.ss(0,40,g)) ; wp,z=s.warp(cam,t,hz); p,d=L.match_B(f); mi=.050*(1+.10*L.flick(t,1)); lit=s.P['moon']*.35
+            cam=L.shot_cam('B',f); g=f-L.TOUCH; hz=s.haze(cam,[0,-.02,.07],.07,.30,t,3.*L.ss(0,40,g)) ; wp,z=s.warp(cam,t,hz); p,d=L.match_B(f); mi=.050*(1+.10*L.flick(t,1)); lit=s.P['moon']*.35
             if g<6:
                 q=cv2.resize(s.rd(f'Bm_{min(f,L.TOUCH-1):04d}'),(s.cam0.w,s.cam0.h),interpolation=cv2.INTER_CUBIC); a=L.ss(0,6,g); mt=q*(1-a)+s.P['match']*a
             else: mt=s.P['match']
@@ -214,8 +215,8 @@ class Shot:
             if g>=0: im=s.fire(im,cam,z,'tinder',min(g,73),48.,1.0)
             im+=flame2d(x,y,k,1.55+.1*0,.30,t+9,2,lean=.10-.35*(1-L.ss(0,28,f))*L.ss(0,3,f+3),blue=.8)*(1-.75*L.ss(20,55,g))*.8
             im+=s.sp.draw(f,cam,None,1.1); return grade(im,f,1.0)
-        i=f+s.off; cam=L.cam_C(f) if s.n=='C' else L.cam_D(f); hz=s.haze(cam,[0,0,.5],.38,1.7,t,3.2 if s.n=='C' else 1.6); wp,z=s.warp(cam,t,hz); T=i/L.FPS; lu=.55+.45*s.lum[i]; lx=s.lx[i]*2.2
-        K={'C':.11,'D':.30}[s.n]; w=[K*1.0*lu*(1+.20*L.flick(T,1)),K*1.25*lu*(1+.26*L.flick(T,2)-lx),K*1.25*lu*(1+.26*L.flick(T,3)+lx)]
+        i=f+s.off; cam=L.shot_cam(s.n,f); hz=s.haze(cam,[0,0,.5],.38,1.7,t,3.2 if s.n=='C' else 1.6); wp,z=s.warp(cam,t,hz); T=i/L.FPS; lu=.55+.45*s.lum[i]; lx=s.lx[i]*2.2
+        K={'C':.19,'D':.30}[s.n]; w=[K*1.0*lu*(1+.20*L.flick(T,1)),K*1.25*lu*(1+.26*L.flick(T,2)-lx),K*1.25*lu*(1+.26*L.flick(T,3)+lx)]
         br=1+.25*samp(NT[1],np.full((s.cam0.h,s.cam0.w),0,'f4')+np.arange(s.cam0.w,dtype='f4')[None]*.5,np.arange(s.cam0.h,dtype='f4')[:,None]*.5+T*40)
         im=s.P['low']*w[0]+s.P['left']*w[1]+s.P['right']*w[2]+s.P['moon']*(.6 if s.n=='C' else 1.3)+s.P['ember']*(br*{'C':.38,'D':.55}[s.n])[...,None]
         if s.n=='D':
@@ -230,7 +231,7 @@ class Shot:
             fx,fy,_=c.project([0,0,.5]); hal=np.exp(-np.hypot(xx-fx,(yy-fy)*1.2)/(c.w*.17))*np.clip((dd-3)/12,0,1)
             im=im*(1-.55*fog[...,None])+fog[...,None]*np.array([.0045,.0085,.018],'f4')+mist[...,None]*np.array([.010,.016,.028],'f4')
             im=im*(1-sky[...,None])+sk*sky[...,None]+hal[...,None]*np.array([.060,.021,.005],'f4')*lu*(1-.6*sky[...,None])
-        im=np.maximum(wp(im),0); im=s.fire(im,cam,z,'camp',i,{'C':8.5,'D':12.}[s.n],{'C':.25,'D':.55}[s.n]); im+=s.sp.draw(f,cam,z,1.2 if s.n=='C' else 1.7)
+        im=np.maximum(wp(im),0); im=s.fire(im,cam,z,'camp',i,{'C':6.2,'D':12.}[s.n],{'C':.25,'D':.55}[s.n]); im+=s.sp.draw(f,cam,z,1.2 if s.n=='C' else 1.7)
         return grade(im,f,1.0*(1-L.ss(s.len-34,s.len-4,f) if s.n=='D' else 1))
 if __name__=='__main__':
     pl,sim,out,n,a,b=sys.argv[1:7]; st=int(sys.argv[7]) if len(sys.argv)>7 else 1; os.makedirs(out,exist_ok=True); cv2.setNumThreads(2); s=Shot(pl,sim,n)
