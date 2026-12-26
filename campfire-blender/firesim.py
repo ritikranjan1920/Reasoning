@@ -1,0 +1,94 @@
+"""3D fire solver: semi-Lagrangian flow, spectral pressure projection, vorticity confinement, burning logs as obstacles.
+python firesim.py OUTDIR tinder|camp [frames]    writes float16 fuel/heat (Y) and smoke (S) grids per frame."""
+import sys,os,time
+import numpy as np, scipy.fft as sf
+from numba import njit,prange,set_num_threads
+import layout as L
+FT=dict(fastmath=True,parallel=True,cache=True)
+
+@njit(**FT)
+def advect(q,u,v,w,k,out,mc):
+    """Advect q by velocity (cells/step k). mc: MacCormack correction with clamping."""
+    nz,ny,nx=q.shape
+    for z in prange(nz):
+        for y in range(ny):
+            for x in range(nx):
+                X=min(max(x-k*u[z,y,x],0),nx-1.001);Y=min(max(y-k*v[z,y,x],0),ny-1.001);Z=min(max(z-k*w[z,y,x],0),nz-1.001)
+                i=int(X);j=int(Y);l=int(Z);a=X-i;b=Y-j;c=Z-l
+                q0=q[l,j,i];q1=q[l,j,i+1];q2=q[l,j+1,i];q3=q[l,j+1,i+1];q4=q[l+1,j,i];q5=q[l+1,j,i+1];q6=q[l+1,j+1,i];q7=q[l+1,j+1,i+1]
+                r=(1-c)*((1-b)*((1-a)*q0+a*q1)+b*((1-a)*q2+a*q3))+c*((1-b)*((1-a)*q4+a*q5)+b*((1-a)*q6+a*q7))
+                if mc:                           # sharpen with a limited local curvature term
+                    lo=min(q0,q1,q2,q3,q4,q5,q6,q7);hi=max(q0,q1,q2,q3,q4,q5,q6,q7)
+                    if 0<i<nx-2 and 0<j<ny-2 and 0<l<nz-2:
+                        cx=q[l,j,i-1]-q0-q1+q[l,j,i+2];cy=q[l,j-1,i]-q0-q2+q[l,j+2,i];cz=q[l-1,j,i]-q0-q4+q[l+2,j,i]
+                        r-=.25*(a*(1-a)*cx+b*(1-b)*cy+c*(1-c)*cz)
+                    r=min(max(r,lo),hi)
+                out[z,y,x]=r
+@njit(**FT)
+def confine(u,v,w,eps,fx,fy,fz,m,wx,wy,wz):
+    nz,ny,nx=u.shape
+    for z in prange(1,nz-1):
+        for y in range(1,ny-1):
+            for x in range(1,nx-1):
+                a=.5*((w[z,y+1,x]-w[z,y-1,x])-(v[z+1,y,x]-v[z-1,y,x]));b=.5*((u[z+1,y,x]-u[z-1,y,x])-(w[z,y,x+1]-w[z,y,x-1]));c=.5*((v[z,y,x+1]-v[z,y,x-1])-(u[z,y+1,x]-u[z,y-1,x]))
+                wx[z,y,x]=a;wy[z,y,x]=b;wz[z,y,x]=c;m[z,y,x]=np.sqrt(a*a+b*b+c*c)
+    for z in prange(2,nz-2):
+        for y in range(2,ny-2):
+            for x in range(2,nx-2):
+                a=m[z,y,x+1]-m[z,y,x-1];b=m[z,y+1,x]-m[z,y-1,x];c=m[z+1,y,x]-m[z-1,y,x];n=np.sqrt(a*a+b*b+c*c)+1e-5;a/=n;b/=n;c/=n
+                u[z,y,x]+=eps*(b*wz[z,y,x]-c*wy[z,y,x]);v[z,y,x]+=eps*(c*wx[z,y,x]-a*wz[z,y,x]);w[z,y,x]+=eps*(a*wy[z,y,x]-b*wx[z,y,x])
+
+CFG=dict(
+ tinder=dict(n=(168,112,112),dx=.0030,org=(-.168,-.168,.0),sub=2,burn=2.6,buoy=9.,eps=.30,frames=L.SHOTS['B']-L.TOUCH,pre=0),
+ camp=dict(n=(208,116,116),dx=.0095,org=(-.551,-.551,.0),sub=3,burn=1.75,buoy=8.0,eps=.36,frames=L.SHOTS['C']+L.SHOTS['D'],pre=30))
+def run(out,name,frames=None,scale=1.):
+    c=CFG[name]; n=tuple(sf.next_fast_len(int(round(a*scale)),real=True) for a in c['n']); dx=c['dx']/scale; org=np.array(c['org']); nz,ny,nx=n
+    x=(org[0]+(np.arange(nx)+.5)*dx).astype('f4'); y=(org[1]+(np.arange(ny)+.5)*dx).astype('f4'); z=(org[2]+(np.arange(nz)+.5)*dx).astype('f4')
+    Z,Y_,X=np.meshgrid(z,y,x,indexing='ij'); rng=np.random.default_rng(3)
+    solid=np.zeros(n,bool); skin=np.zeros(n,'f4')
+    if name=='camp':
+        P=np.stack([X,Y_,Z],-1)
+        for p,q,r in L.LOGS:
+            d=q-p; t=np.clip(((P-p)@d)/(d@d),0,1); D=np.linalg.norm(P-p-t[...,None]*d,axis=-1); solid|=D<r*.9
+            inside=np.hypot(X,Y_)<np.hypot(*(p[:2]))*(1-t)+.02; skin=np.maximum(skin,((D<r+1.6*dx)&(D>=r*.9)&inside)*(1-.55*t))
+    fl=(~solid).astype('f4')
+    kz=sf.fftfreq(nz)*2*np.pi; ky=sf.fftfreq(ny)*2*np.pi; kx=sf.rfftfreq(nx)*2*np.pi
+    KZ,KY,KX=[a.astype('f4') for a in np.meshgrid(np.sin(kz),np.sin(ky),np.sin(kx),indexing='ij')]; K2=KZ**2+KY**2+KX**2; K2[K2<1e-9]=1e9
+    u,v,w,T,Sm=[np.zeros(n,'f4') for _ in range(5)]; tmp=[np.zeros(n,'f4') for _ in range(5)]; vb=[np.zeros(n,'f4') for _ in range(7)]
+    sponge=(1-np.clip((z-(z[-1]-.10*nz*dx))/(.10*nz*dx),0,1)**2).astype('f4')[:,None,None]
+    R=np.hypot(X,Y_); edge=np.clip((R.max()/1.414*1.0-R)/(8*dx),0,1).astype('f4'); edge=.90+.10*edge
+    # low-frequency noise volumes moving through the source make the tongues
+    def smooth(sig):
+        q=rng.normal(size=(24,)+n[1:]).astype('f4'); 
+        fx=np.exp(-.5*(sf.fftfreq(ny)*2*np.pi*sig)**2)[:,None]*np.exp(-.5*(sf.fftfreq(nx)*2*np.pi*sig)**2)[None]
+        q=sf.ifft2(sf.fft2(q)*fx).real; return (q/q.std()).astype('f4')
+    N1=smooth(.035/dx if name=='camp' else .011/dx); N2=smooth(.016/dx if name=='camp' else .005/dx)
+    dt=1/L.FPS/c['sub']; F=frames or c['frames']; t0=time.time(); lum=[]
+    for f in range(-c['pre'],F):
+        for s in range(c['sub']):
+            t=(f+s/c['sub'])/L.FPS
+            i=(t*5.)%24; a=i%1; n1=N1[int(i)]*(1-a)+N1[(int(i)+1)%24]*a; i=(t*11.)%24; a=i%1; n2=N2[int(i)]*(1-a)+N2[(int(i)+1)%24]*a
+            nn=(.7*n1+.5*n2)[None]
+            if name=='tinder':
+                g=f/F; rad=.004+.105*g**1.35; ri=np.hypot(X-L.IGNP[0]*(1-g),Y_-L.IGNP[1]*(1-g)); top=.012+.050*np.clip(1-(R/.115)**2,0,1)
+                src=(np.abs(Z-top)<2.3*dx)*np.clip((rad*(1+.25*nn)-ri)/(3*dx),0,1); src=src*np.clip(.72+.55*nn,0,1)*(R<.11)
+            else:
+                grow=.50+.50*L.ss(-20,60,f); g2=1+.13*L.flick(t,8,.5)
+                src=(Z<.10+.06*nn)*(Z>.03)*np.clip((.235*(.7+.3*grow)-R)/(3*dx),0,1)*np.clip(.62+.62*nn,0,1); src=np.maximum(src,skin*np.clip(.42+.75*nn,0,1)*(Z<.50*grow))*g2
+            src=src.astype('f4'); T=np.maximum(T,np.minimum(src,1.05)); 
+            w+=dt*c['buoy']*T; 
+            tu=L.flick(t,3,.35)*.16+.05; u+=dt*tu*(Z>.1)                          # light breeze
+            confine(u,v,w,c['eps']*dt*L.FPS*.5,None or vb[0],vb[1],vb[2],vb[3],vb[4],vb[5],vb[6])
+            for q in(u,v,w): q*=fl; q*=sponge; q*=edge; q[:1]=0
+            U,V_,W=[sf.rfftn(q,workers=4) for q in(u,v,w)]; d=(KX*U+KY*V_+KZ*W)/K2; U-=KX*d; V_-=KY*d; W-=KZ*d
+            u,v,w=[sf.irfftn(q,s=n,workers=4).astype('f4') for q in(U,V_,W)]
+            k=dt/dx
+            for q,o,m in((u,tmp[0],1),(v,tmp[1],1),(w,tmp[2],1),(T,tmp[3],1),(Sm,tmp[4],0)): advect(q,u,v,w,k,o,m)
+            (u,tmp[0]),(v,tmp[1]),(w,tmp[2]),(T,tmp[3]),(Sm,tmp[4])=(tmp[0],u),(tmp[1],v),(tmp[2],w),(tmp[3],T),(tmp[4],Sm)
+            lost=np.minimum(T,dt*c['burn']*(.55+.75*(1-T))); T-=lost; T*=fl*edge; Sm+=.30*lost*(T<.25); Sm*=(1-.55*dt)*sponge*edge
+        if f>=0:
+            np.savez(f'{out}/{name}_{f:04d}.npz',T=T.astype('f2'),S=Sm.astype('f2'))
+            zz=(T*Z).sum()/max(T.sum(),1e-6); lum.append((T.sum()*dx**3,(T*X).sum()/max(T.sum(),1e-6),zz))
+            if f%12==0: print(f,round(time.time()-t0,1),'wmax',round(float(w.max()),2),'top',round(float(Z[T>.05].max()) if (T>.05).any() else 0,2),flush=True)
+    np.savez(f'{out}/{name}_meta.npz',lum=np.array(lum),org=org,dx=dx,n=n)
+if __name__=='__main__': os.makedirs(sys.argv[1],exist_ok=True); run(sys.argv[1],sys.argv[2],int(sys.argv[3]) if len(sys.argv)>3 else None,float(sys.argv[4]) if len(sys.argv)>4 else 1.)
