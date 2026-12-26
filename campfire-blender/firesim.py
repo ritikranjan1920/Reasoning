@@ -38,8 +38,12 @@ def confine(u,v,w,eps,fx,fy,fz,m,wx,wy,wz):
                 a=m[z,y,x+1]-m[z,y,x-1];b=m[z,y+1,x]-m[z,y-1,x];c=m[z+1,y,x]-m[z-1,y,x];n=np.sqrt(a*a+b*b+c*c)+1e-5;a/=n;b/=n;c/=n
                 u[z,y,x]+=eps*(b*wz[z,y,x]-c*wy[z,y,x]);v[z,y,x]+=eps*(c*wx[z,y,x]-a*wz[z,y,x]);w[z,y,x]+=eps*(a*wy[z,y,x]-b*wx[z,y,x])
 
+_r=np.random.default_rng(14); JETS=[(L.IGNP[0],L.IGNP[1]+.006,.013,.0)]
+for _k in range(400):                                # x, y, radius, ignition time (matches the burn front in comp.py)
+    _a,_q=_r.uniform(0,6.28),.098*np.sqrt(_r.uniform(0,1)); _x,_y=_q*np.cos(_a),_q*np.sin(_a)
+    if len(JETS)<17 and all(np.hypot(_x-j[0],_y-j[1])>.029 for j in JETS): JETS.append((_x,_y,_r.uniform(.010,.021),(max(np.hypot(_x-L.IGNP[0],_y-L.IGNP[1])-.003,0)/.150)**.8))
 CFG=dict(
- tinder=dict(n=(168,112,112),dx=.0030,org=(-.168,-.168,.0),sub=2,burn=2.6,buoy=9.,eps=.30,frames=L.SHOTS['B']-L.TOUCH,pre=0),
+ tinder=dict(n=(144,144,144),dx=.0023,org=(-.1656,-.1656,.0),sub=2,burn=5.6,buoy=11.,eps=.22,frames=L.SHOTS['B']-L.TOUCH,pre=0),
  camp=dict(n=(208,116,116),dx=.0095,org=(-.551,-.551,.0),sub=3,burn=1.75,buoy=8.0,eps=.36,frames=L.SHOTS['C']+L.SHOTS['D'],pre=30))
 def run(out,name,frames=None,scale=1.):
     c=CFG[name]; n=tuple(sf.next_fast_len(int(round(a*scale)),real=True) for a in c['n']); dx=c['dx']/scale; org=np.array(c['org']); nz,ny,nx=n
@@ -62,22 +66,27 @@ def run(out,name,frames=None,scale=1.):
         q=rng.normal(size=(24,)+n[1:]).astype('f4'); 
         fx=np.exp(-.5*(sf.fftfreq(ny)*2*np.pi*sig)**2)[:,None]*np.exp(-.5*(sf.fftfreq(nx)*2*np.pi*sig)**2)[None]
         q=sf.ifft2(sf.fft2(q)*fx).real; return (q/q.std()).astype('f4')
-    N1=smooth(.035/dx if name=='camp' else .011/dx); N2=smooth(.016/dx if name=='camp' else .005/dx)
+    N1=smooth(.035/dx if name=='camp' else .013/dx); N2=smooth(.016/dx if name=='camp' else .006/dx)
     dt=1/L.FPS/c['sub']; F=frames or c['frames']; t0=time.time(); lum=[]
     for f in range(-c['pre'],F):
         for s in range(c['sub']):
             t=(f+s/c['sub'])/L.FPS
-            i=(t*5.)%24; a=i%1; n1=N1[int(i)]*(1-a)+N1[(int(i)+1)%24]*a; i=(t*11.)%24; a=i%1; n2=N2[int(i)]*(1-a)+N2[(int(i)+1)%24]*a
+            nr=c.get('nr',1.); i=(t*5.*nr)%24; a=i%1; n1=N1[int(i)]*(1-a)+N1[(int(i)+1)%24]*a; i=(t*11.*nr)%24; a=i%1; n2=N2[int(i)]*(1-a)+N2[(int(i)+1)%24]*a
             nn=(.7*n1+.5*n2)[None]
             if name=='tinder':
-                g=f/F; rad=.004+.105*g**1.35; ri=np.hypot(X-L.IGNP[0]*(1-g),Y_-L.IGNP[1]*(1-g)); top=.012+.050*np.clip(1-(R/.115)**2,0,1)
-                src=(np.abs(Z-top)<2.3*dx)*np.clip((rad*(1+.25*nn)-ri)/(3*dx),0,1); src=src*np.clip(.72+.55*nn,0,1)*(R<.11)
+                g=f/F; src=np.zeros(n,'f4')
+                for q,(jx,jy,jr,tg) in enumerate(JETS):              # clumps of straw catching as the burn front arrives
+                    on=L.ss(tg-.05,tg+.34,g)*(.80+.34*L.flick(t,q*1.7,.55))
+                    if on<=.05: continue
+                    top=.010+.050*max(1-(jx*jx+jy*jy)/.0132,0); rr=np.hypot(X-jx-.003*L.flick(t,q+9,.5),Y_-jy)/(jr*(.55+.45*on))
+                    src=np.maximum(src,np.clip(1.6-1.6*rr,0,1)*(np.abs(Z-top)<2.4*dx)*min(on,1.05)*(.75+.25*np.clip(1-rr*.6,0,1)))
             else:
                 grow=.50+.50*L.ss(-20,60,f); g2=1+.13*L.flick(t,8,.5)
                 src=(Z<.10+.06*nn)*(Z>.03)*np.clip((.235*(.7+.3*grow)-R)/(3*dx),0,1)*np.clip(.62+.62*nn,0,1); src=np.maximum(src,skin*np.clip(.42+.75*nn,0,1)*(Z<.50*grow))*g2
             src=src.astype('f4'); T=np.maximum(T,np.minimum(src,1.05)); 
-            w+=dt*c['buoy']*T; 
-            tu=L.flick(t,3,.35)*.16+.05; u+=dt*tu*(Z>.1)                          # light breeze
+            w+=dt*c['buoy']*T
+            if name=='tinder': w+=np.maximum(.42-w,0)*(dt*9)*(R<.12)*(Z>.03)          # standing updraft, avoids mushroom-shaped starting plumes
+            tu=L.flick(t,3,.35)*.16+.05; tu*=1 if name=='camp' else .8; u+=dt*tu*(Z>(.1 if name=='camp' else .06))                          # light breeze
             confine(u,v,w,c['eps']*dt*L.FPS*.5,None or vb[0],vb[1],vb[2],vb[3],vb[4],vb[5],vb[6])
             for q in(u,v,w): q*=fl; q*=sponge; q*=edge; q[:1]=0
             U,V_,W=[sf.rfftn(q,workers=4) for q in(u,v,w)]; d=(KX*U+KY*V_+KZ*W)/K2; U-=KX*d; V_-=KY*d; W-=KZ*d

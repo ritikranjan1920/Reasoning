@@ -30,7 +30,7 @@ def march(T,S,org,dx,pos,r,u,f,fpx,W,H,depth,x0,x1,y0,y1,seed,gain,smk,out,tr):
                     if v>.03:
                         q=min(max((v-.03)/.22,0.),1.);q=q*q*(3-2*q); core=min(max((v-.55)/.4,0.),1.); e=q*(1-.80*core)*gain
                         m=min(max((v-.05)/.50,0.),1.)
-                        R+=tau*e*st*ln;G+=tau*e*st*ln*(.17+.30*m);B+=tau*e*st*ln*(.012+.095*m)
+                        R+=tau*e*st*ln;G+=tau*e*st*ln*(.115+.255*m);B+=tau*e*st*ln*(.006+.062*m)
                         tau*=np.exp(-e*st*ln*.035)
                     if s>.002:
                         ab=s*smk*st*ln; zz=pos[2]+d2*t-org[2]; g=np.exp(-zz/(.33*nz*dx))
@@ -79,10 +79,18 @@ def bloom(im):
 GR=[np.random.default_rng(i).normal(size=(H,W)).astype('f4') for i in range(5)]
 VIG=(1-.42*(((XX/W-.5)*1.25)**2+((YY/H-.5)*1.0)**2)*1.7)[...,None]
 def grade(im,f,expo=1.):
-    im=bloom(im*expo)*VIG; lum=im.max(-1,keepdims=True); im=im+np.maximum(lum-1.6,0)*np.array([0,.085,.045],'f4')
+    im=bloom(im*expo)*VIG; lum=im.max(-1,keepdims=True); im=im+np.maximum(lum-1.6,0)*np.array([0,.050,.022],'f4')
     c=np.clip(im*(2.51*im+.03)/(im*(2.43*im+.59)+.14),0,1)**(1/2.2)
     g=c.mean(-1,keepdims=True); c=c+(1-g)**3*np.array([-.004,.002,.010],'f4')                   # cool shadows
     n=cv2.GaussianBlur(np.roll(GR[f%5],(f*37%H,f*71%W),(0,1)),(0,0),.7)[...,None]; c=c+n*.016*(1-.6*g); return np.clip(c,0,1)
+def fine(T,S,org,dx):
+    """Crop to the flame and double the grid with smooth interpolation for close views."""
+    from scipy.ndimage import zoom,gaussian_filter
+    m=T>.02; k=[]
+    for a in range(3):
+        q=np.where(m.any(tuple(b for b in range(3) if b!=a)))[0]; k.append((max(int(q[0])-4,0),min(int(q[-1])+5,T.shape[a])) if len(q) else (0,8))
+    c=tuple(slice(*q) for q in k); f=lambda q:zoom(gaussian_filter(q[c],.7),2,order=1,grid_mode=True,mode='nearest'); f2=lambda q:np.maximum(gaussian_filter(f(q),1.0),0).astype('f4')
+    return f2(T),f2(S),org+np.array([k[2][0],k[1][0],k[0][0]])*dx,dx/2
 class Sparks:
     """Ballistic glowing particles. spawn(f) -> list of (pos,vel,life,size); wind and curl keep embers alive."""
     def __init__(s,F,spawn,g,drag,turb,k,floor=None,sub=4,seed=1,warm=0):
@@ -159,8 +167,10 @@ class Shot:
         x,y,_=cam.project(base); k=cam.fpx/_; v=(y-YY)/(ht*k); u=(XX-x)/(wd*k*(1+.6*np.clip(v,0,1))); m=np.exp(-u*u*2)*L.ss(.0,.2,v)*(1-L.ss(.6,1.25,v))*amp
         return (samp(NT[3],XX*.6,YY*.5+t*420)*m,samp(NT[3],XX*.6+200,YY*.5+t*420)*m)
     def fire(s,im,cam,z,name,i,gain,smk):
-        d=np.load(f'{s.sim}/{name}_{i:04d}.npz'); T=d['T'].astype('f4');S_=d['S'].astype('f4'); o=np.zeros((H,W,3),'f4');tr=np.ones((H,W),'f4')
-        march(T,S_,s.meta['org'].astype('f8'),float(s.meta['dx']),cam.pos,cam.r,cam.u,cam.f,cam.fpx,W,H,z,0,W,0,H,float(i%7),gain,smk,o,tr)
+        d=np.load(f'{s.sim}/{name}_{i:04d}.npz'); T=d['T'].astype('f4');S_=d['S'].astype('f4'); dx=float(s.meta['dx']); org=s.meta['org'].astype('f8')
+        if name=='tinder': T,S_,org,dx=fine(T,S_,org,dx)
+        o=np.zeros((H,W,3),'f4');tr=np.ones((H,W),'f4')
+        march(T,S_,org,dx,cam.pos,cam.r,cam.u,cam.f,cam.fpx,W,H,z,0,W,0,H,float(i%7),gain,smk,o,tr)
         o=cv2.GaussianBlur(o,(0,0),.8); return im*tr[...,None]+o
     def frame(s,f):
         t=f/L.FPS; f=int(f)
@@ -197,7 +207,7 @@ class Shot:
                 im=im+(gl*s.nest*L.ss(0,6,g))[...,None]*np.array([1.9,.42,.035],'f4')
             else: im=lit+mt*mi
             im=np.maximum(wp(im),0); x,y,zz=cam.project(p+[0,0,.0]); k=cam.fpx/zz*.0125
-            if g>=0: im=s.fire(im,cam,z,'tinder',min(g,73),34.,1.6)
+            if g>=0: im=s.fire(im,cam,z,'tinder',min(g,73),48.,1.0)
             im+=flame2d(x,y,k,1.55+.1*0,.30,t+9,2,lean=.10-.35*(1-L.ss(0,28,f))*L.ss(0,3,f+3),blue=.8)*(1-.75*L.ss(20,55,g))*.8
             im+=s.sp.draw(f,cam,None,1.1); return grade(im,f,1.0)
         i=f+s.off; cam=L.cam_C(f) if s.n=='C' else L.cam_D(f); hz=s.haze(cam,[0,0,.5],.38,1.7,t,3.2 if s.n=='C' else 1.6); wp,z=s.warp(cam,t,hz); T=i/L.FPS; lu=.55+.45*s.lum[i]; lx=s.lx[i]*2.2
@@ -216,7 +226,7 @@ class Shot:
             fx,fy,_=c.project([0,0,.5]); hal=np.exp(-np.hypot(xx-fx,(yy-fy)*1.2)/(c.w*.17))*np.clip((dd-3)/12,0,1)
             im=im*(1-.55*fog[...,None])+fog[...,None]*np.array([.0045,.0085,.018],'f4')+mist[...,None]*np.array([.010,.016,.028],'f4')
             im=im*(1-sky[...,None])+sk*sky[...,None]+hal[...,None]*np.array([.060,.021,.005],'f4')*lu*(1-.6*sky[...,None])
-        im=np.maximum(wp(im),0); im=s.fire(im,cam,z,'camp',i,{'C':15.,'D':19.}[s.n],{'C':.25,'D':.55}[s.n]); im+=s.sp.draw(f,cam,z,1.2 if s.n=='C' else 1.7)
+        im=np.maximum(wp(im),0); im=s.fire(im,cam,z,'camp',i,{'C':8.5,'D':12.}[s.n],{'C':.25,'D':.55}[s.n]); im+=s.sp.draw(f,cam,z,1.2 if s.n=='C' else 1.7)
         return grade(im,f,1.0*(1-L.ss(s.len-34,s.len-4,f) if s.n=='D' else 1))
 if __name__=='__main__':
     pl,sim,out,n,a,b=sys.argv[1:7]; st=int(sys.argv[7]) if len(sys.argv)>7 else 1; os.makedirs(out,exist_ok=True); cv2.setNumThreads(2); s=Shot(pl,sim,n)
