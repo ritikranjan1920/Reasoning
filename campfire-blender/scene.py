@@ -367,11 +367,11 @@ base=MODE[0]
 if MODE=='Bm':
     a,b=int(ARG[0]),int(ARG[1]); sc=float(ARG[2]) if len(ARG)>2 else 1; spp=int(ARG[3]) if len(ARG)>3 else 32
     root,state=match_objects(.0125,13.); world((.05,.09,.2),.0); fl=light('m',(0,0,0),1.,.010,(1,.50,.19)); setup(L.PW,L.PH,spp,sc)
-    setcam(L.CAMB0,L.IGNP,1.6)
+    setcam(L.CAMB0.plate(),L.IGNP,1.6); state(1.7,1.,10.); fl.data.energy=1.
     for f in range(a,b):
         path=f'{OUT}/Bm_{f:04d}.exr'
         if os.path.exists(path): continue
-        p,d=L.match_B(f); pose(root,p,d); state(1.7,1.,10.); fl.location=p+np.array([0,-.006,.032]); fl.data.energy=1.; render(path); print('done',f,flush=True)
+        p,d=L.match_B(f); pose(root,p,d); fl.location=p+np.array([0,-.006,.032]); render(path); print('done',f,flush=True)
     sys.exit()
 P=ARG[0].replace('_char',''); sc=float(ARG[1]) if len(ARG)>1 else 1; spp=int(ARG[2]) if len(ARG)>2 else 128
 if MODE=='B':

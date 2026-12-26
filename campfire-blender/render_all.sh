@@ -9,5 +9,5 @@ for p in match left right moon match_char left_char right_char; do plate B $p 30
 nice $P scene.py $O A 0 76 .6 12 >>$O/log.txt 2>&1
 nice $P scene.py $O A 76 131 .6 14 3 >>$O/log.txt 2>&1   # nearly still: comp.py blends between these
 nice $P scene.py $O A 131 132 .6 14 >>$O/log.txt 2>&1
-nice $P scene.py $O Bm 0 30 .6 12 >>$O/log.txt 2>&1
+nice $P scene.py $O Bm 0 30 .55 7 >>$O/log.txt 2>&1
 echo ALLDONE >>$O/log.txt
