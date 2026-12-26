@@ -185,6 +185,7 @@ if MODE=='A':
     for f in range(a,b,step):
         path=f'{OUT}/A_{f:04d}.exr'
         if os.path.exists(path): continue
+        S.render.use_motion_blur=f<76
         p,d=L.match_pose(f); I,flr,stz=L.flame_A(f); S.frame_set(f)
         state(L.char_A(f) if f>=L.IGN else -.5,float(L.ss(L.IGN-1,L.IGN+14,f)),9*float(L.ss(L.IGN,L.IGN+6,f))*(1+.25*L.flick(f/24,4)))
         up=.12+.85*stz+.15*flr; t=f/24

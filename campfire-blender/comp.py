@@ -162,6 +162,11 @@ class Shot:
             if name=='D':
                 r=np.random.default_rng(21); n=1500; s.st=np.stack([r.uniform(-1.1,1.1,n),r.uniform(-.05,.8,n)],1); s.sm=r.pareto(1.6,n)*.10+.03; s.sc=np.stack([1+r.normal(0,.12,n),np.ones(n),1+r.normal(.08,.15,n)],1)
         s.len=L.SHOTS[name]
+    def plateA(s,f):
+        ok=lambda i:os.path.exists(f'{s.pl}/A_{i:04d}.exr')
+        if ok(f): return s.rd(f'A_{f:04d}')
+        a=next(i for i in range(f,-1,-1) if ok(i)); b=next(i for i in range(f,L.SHOTS['A']) if ok(i)); t=(f-a)/(b-a)
+        return s.rd(f'A_{a:04d}')*(1-t)+s.rd(f'A_{b:04d}')*t
     def warp(s,cam,t,hz=None):
         c=s.cam0; mx=np.empty((H,W),'f4');my=np.empty((H,W),'f4'); dd=s.depth
         if not hasattr(s,'ds'): s.ds=(1/cv2.GaussianBlur(1/np.minimum(dd,400),(0,0),{'B':60,'C':55,'D':110}[s.n])).astype('f4')   # smooth disparity: parallax without tearing
@@ -186,7 +191,7 @@ class Shot:
     def frame(s,f):
         t=f/L.FPS; f=int(f)
         if s.n=='A':
-            im=np.maximum(cv2.resize(s.rd(f'A_{f:04d}'),(W,H),interpolation=cv2.INTER_CUBIC),0); cam=L.cam_A(f); I,fl,st=L.flame_A(f); hd,d=L.match_pose(f); x,y,z=cam.project(hd); k=cam.fpx/z; prev,_=L.match_pose(f-5); vel=(hd-prev)[0]/5
+            im=np.maximum(cv2.resize(s.plateA(f),(W,H),interpolation=cv2.INTER_CUBIC),0); cam=L.cam_A(f); I,fl,st=L.flame_A(f); hd,d=L.match_pose(f); x,y,z=cam.project(hd); k=cam.fpx/z; prev,_=L.match_pose(f-5); vel=(hd-prev)[0]/5
             g=f-L.IGN
             if g>=0:
                 if not hasattr(s,'meta'): s.meta=dict(np.load(f'{s.sim}/match_meta.npz'))
