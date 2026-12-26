@@ -60,6 +60,8 @@
 | 3 | 4 full-size stills | Fire body a flat yellow cone | Rising fibre structure with dark gaps | Fixed |
 | 4 | 4 stills, all 390 frames at low resolution | First tinder flame floated beside the match head | Flame and burn front anchored at the head | Fixed |
 
+Final video: 390 frames at 1920×1080, no frame-difference spikes, including where the three render parts join (frames 130 and 260); 6 frames inspected.
+
 Not verifiable in this environment: real GPU speed, how the audio sounds.
 
 ## Performance
