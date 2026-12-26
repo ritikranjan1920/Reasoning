@@ -54,7 +54,7 @@ def tile(n,sig,seed):
     q=np.random.default_rng(seed).normal(size=(n,n)); k=np.fft.fftfreq(n)*2*np.pi; q=np.fft.ifft2(np.fft.fft2(q)*np.exp(-.5*(k[:,None]**2+k**2)*sig**2)).real; return (q/q.std()).astype('f4')
 NT=[tile(512,s,i) for i,s in enumerate((40,20,10,5,2.5))]
 FBM=sum(n*a for n,a in zip(NT,(.5,.28,.16,.09,.05)))
-def samp(tex,x,y): return cv2.remap(tex,np.mod(x,512).astype('f4'),np.mod(y,512).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+def samp(tex,x,y): x,y=np.broadcast_arrays(x,y); return cv2.remap(tex,np.mod(x,512).astype('f4'),np.mod(y,512).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
 YY,XX=np.mgrid[0:H,0:W].astype('f4')
 
 def flame2d(bx,by,ppc,h,wd,t,seed,lean=0.,blue=1.):
@@ -79,6 +79,7 @@ def bloom(im):
 GR=[np.random.default_rng(i).normal(size=(H,W)).astype('f4') for i in range(5)]
 VIG=(1-.42*(((XX/W-.5)*1.25)**2+((YY/H-.5)*1.0)**2)*1.7)[...,None]
 def grade(im,f,expo=1.):
+    im=np.asarray(im,'f4')
     im=bloom(im*expo)*VIG; lum=im.max(-1,keepdims=True); im=im+np.maximum(lum-1.6,0)*np.array([0,.050,.022],'f4')
     c=np.clip(im*(2.51*im+.03)/(im*(2.43*im+.59)+.14),0,1)**(1/2.2)
     g=c.mean(-1,keepdims=True); c=c+(1-g)**3*np.array([-.004,.002,.010],'f4')                   # cool shadows
@@ -107,7 +108,7 @@ class Sparks:
             if f>=0: s.seg[f]=out
     def draw(s,f,cam,depth=None,gain=1.,unit=1.,blurpx=.7):
         im=np.zeros((H,W,3),'f4'); wide=np.zeros((H,W,3),'f4')
-        for Q,P,a,Z,ph in s.seg.get(f,[]):
+        for Q,P,a,Z,ph in s.seg.get(f,[])[2:]:                       # half-frame shutter
             x0,y0,z0=cam.project(Q);x1,y1,z1=cam.project(P)
             for i in range(len(P)):
                 if a[i]>=1 or z1[i]<.05 or not(-20<x1[i]<W+20 and -20<y1[i]<H+20): continue
@@ -151,9 +152,12 @@ class Shot:
         else:
             s.P={k:rd(f'{name}_{k}') for k in('low','left','right','moon','ember')}; off=0 if name=='C' else L.SHOTS['C']; s.off=off
             def sp(f,r,sub):
-                ff=f+off; burst=14*np.exp(-((ff-30)/5.)**2)+16*np.exp(-((ff-112)/6.)**2)+18*np.exp(-((ff-178)/7.)**2); n=r.poisson((3.2+burst)/sub); a=r.uniform(0,6.28,n); q=.22*np.sqrt(r.uniform(0,1,n))
-                return np.stack([q*np.cos(a),q*np.sin(a),r.uniform(.08,.6,n)],1),np.stack([r.normal(0,.28,n),r.normal(0,.28,n),r.uniform(.8,2.3,n)],1),r.uniform(.7,3.4,n),r.uniform(.0016,.0042,n)
+                ff=f+off; burst=14*np.exp(-((ff-30)/5.)**2)+16*np.exp(-((ff-112)/6.)**2)+18*np.exp(-((ff-178)/7.)**2); n=r.poisson((2.4+.7*burst)/sub); a=r.uniform(0,6.28,n); q=.22*np.sqrt(r.uniform(0,1,n))
+                return np.stack([q*np.cos(a),q*np.sin(a),r.uniform(.08,.6,n)],1),np.stack([r.normal(0,.28,n),r.normal(0,.28,n),r.uniform(.8,2.3,n)],1),r.uniform(.7,3.4,n),r.uniform(.0008,.0022,n)
             s.sp=Sparks(L.SHOTS[name],sp,.85,.75,2.0,3.2,seed=8+off,warm=50)
+            c=s.cam0; yy,xx=np.mgrid[0:c.h,0:c.w].astype('f4'); a=(xx+.5-c.w/2)/c.fpx; b=(c.h/2-yy-.5)/c.fpx; Pw=c.pos+s.depth[...,None]*(c.f+a[...,None]*c.r+b[...,None]*c.u)
+            fall=cv2.GaussianBlur((1+(6. if name=='D' else 2.)*L.ss(.5,2.6,np.linalg.norm(Pw-[0,0,.3],axis=-1))).astype('f4'),(0,0),2)[...,None]   # bounce-light cheat: lifts the camp, not the logs
+            for k in('low','left','right'): s.P[k]=s.P[k]*fall
             if name=='D':
                 r=np.random.default_rng(21); n=1500; s.st=np.stack([r.uniform(-1.1,1.1,n),r.uniform(-.05,.8,n)],1); s.sm=r.pareto(1.6,n)*.10+.03; s.sc=np.stack([1+r.normal(0,.12,n),np.ones(n),1+r.normal(.08,.15,n)],1)
         s.len=L.SHOTS[name]
@@ -161,11 +165,11 @@ class Shot:
         c=s.cam0; mx=np.empty((H,W),'f4');my=np.empty((H,W),'f4'); dd=s.depth
         warpmap(cv2.blur(np.minimum(dd,400),(5,5)),c.pos,c.r,c.u,c.f,c.fpx,c.w,c.h,cam.pos,cam.r,cam.u,cam.f,cam.fpx,W,H,mx,my); s.m=(mx,my)
         z=cv2.remap(dd,mx,my,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)
-        if hz is not None: mx=mx+hz[0];my=my+hz[1]
+        if hz is not None: mx=(mx+hz[0]).astype('f4');my=(my+hz[1]).astype('f4')
         return lambda im:cv2.remap(im.astype('f4'),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE),z
     def haze(s,cam,base,wd,ht,t,amp):
         x,y,_=cam.project(base); k=cam.fpx/_; v=(y-YY)/(ht*k); u=(XX-x)/(wd*k*(1+.6*np.clip(v,0,1))); m=np.exp(-u*u*2)*L.ss(.0,.2,v)*(1-L.ss(.6,1.25,v))*amp
-        return (samp(NT[3],XX*.6,YY*.5+t*420)*m,samp(NT[3],XX*.6+200,YY*.5+t*420)*m)
+        return ((samp(NT[3],XX*.6,YY*.5+t*420)*m).astype('f4'),(samp(NT[3],XX*.6+200,YY*.5+t*420)*m).astype('f4'))
     def fire(s,im,cam,z,name,i,gain,smk):
         d=np.load(f'{s.sim}/{name}_{i:04d}.npz'); T=d['T'].astype('f4');S_=d['S'].astype('f4'); dx=float(s.meta['dx']); org=s.meta['org'].astype('f8')
         if name=='tinder': T,S_,org,dx=fine(T,S_,org,dx)
@@ -211,9 +215,9 @@ class Shot:
             im+=flame2d(x,y,k,1.55+.1*0,.30,t+9,2,lean=.10-.35*(1-L.ss(0,28,f))*L.ss(0,3,f+3),blue=.8)*(1-.75*L.ss(20,55,g))*.8
             im+=s.sp.draw(f,cam,None,1.1); return grade(im,f,1.0)
         i=f+s.off; cam=L.cam_C(f) if s.n=='C' else L.cam_D(f); hz=s.haze(cam,[0,0,.5],.38,1.7,t,3.2 if s.n=='C' else 1.6); wp,z=s.warp(cam,t,hz); T=i/L.FPS; lu=.55+.45*s.lum[i]; lx=s.lx[i]*2.2
-        K={'C':.020,'D':.034}[s.n]; w=[K*1.0*lu*(1+.20*L.flick(T,1)),K*1.25*lu*(1+.26*L.flick(T,2)-lx),K*1.25*lu*(1+.26*L.flick(T,3)+lx)]
+        K={'C':.11,'D':.30}[s.n]; w=[K*1.0*lu*(1+.20*L.flick(T,1)),K*1.25*lu*(1+.26*L.flick(T,2)-lx),K*1.25*lu*(1+.26*L.flick(T,3)+lx)]
         br=1+.25*samp(NT[1],np.full((s.cam0.h,s.cam0.w),0,'f4')+np.arange(s.cam0.w,dtype='f4')[None]*.5,np.arange(s.cam0.h,dtype='f4')[:,None]*.5+T*40)
-        im=s.P['low']*w[0]+s.P['left']*w[1]+s.P['right']*w[2]+s.P['moon']*(.45 if s.n=='C' else .75)+s.P['ember']*(br*{'C':.42,'D':.7}[s.n])[...,None]
+        im=s.P['low']*w[0]+s.P['left']*w[1]+s.P['right']*w[2]+s.P['moon']*(.6 if s.n=='C' else 1.3)+s.P['ember']*(br*{'C':.38,'D':.55}[s.n])[...,None]
         if s.n=='D':
             sky=cv2.GaussianBlur((s.depth>500).astype('f4'),(0,0),1.0); c=s.cam0; yy,xx=np.mgrid[0:c.h,0:c.w].astype('f4'); el=(c.h*.62-yy)/c.h
             sk=np.array([.0065,.012,.030],'f4')*(1+1.6*np.exp(-np.clip(el,0,1)*5))[...,None]; mw=np.exp(-((xx/c.w-.62-.30*el)/.085)**2)*np.clip(.5+.5*samp(FBM,xx*.45,yy*.45),0,2); sk=sk+mw[...,None]*np.array([.0065,.0075,.012],'f4')

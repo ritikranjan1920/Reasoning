@@ -64,8 +64,8 @@ def cam_C(f):
     d=ss(-20,95,f); return Cam([-.50+.14*d,-1.75+.10*d,.30+.05*d],[0,0,.40+.04*d],42)
 CAMC0=cam_C(36)
 def cam_D(f):
-    d=ss(-25,195,f); return Cam([.70-.35*d,-3.75-.75*d,.80+.35*d],[.10,0,.80+.25*d],30)
-CAMD0=cam_D(84)
+    d=ss(-25,195,f); return Cam([.70-.35*d,-3.75-.75*d,.80+.35*d],[.10,0,.72+.25*d],30)
+CAMD0=cam_D(84); CAMD0=Cam(CAMD0.pos,CAMD0.tgt+[0,0,.08],CAMD0.lens)   # the plate was framed slightly higher
 
 rng=np.random.default_rng(11)
 LOGS=[]                                       # (base, tip, radius)
