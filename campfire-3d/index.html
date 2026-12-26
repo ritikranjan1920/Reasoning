@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match to Campfire</title>
+<style>
+  html,body{margin:0;height:100%;background:#040405;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;cursor:pointer}
+  #msg{position:fixed;left:16px;bottom:14px;color:#cfc8bf;font:13px system-ui;opacity:0;transition:opacity .4s;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A burning match falls in slow motion into a fire pit and lights a campfire beside a tent at night. Click to replay."></canvas>
+<div id="msg"></div>
+<script src="shaders.js"></script>
+<script src="geometry.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
