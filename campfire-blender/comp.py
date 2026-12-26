@@ -69,7 +69,7 @@ def flame2d(bx,by,ppc,h,wd,t,seed,lean=0.,blue=1.):
     I=body*dark; hot=np.clip(ch*1.15-.15,0,1)*L.ss(.10,.5,v)
     o[y0:y1,x0:x1,0]=I*3.4;o[y0:y1,x0:x1,1]=I*(.95+.85*hot);o[y0:y1,x0:x1,2]=I*(.13+.42*hot)
     rim=np.exp(-((q-.10)/.16)**2)*(q>0)*np.exp(-((v-.03)/.13)**2)*blue+.25*ch*np.exp(-((v+.01)/.09)**2)*blue
-    o[y0:y1,x0:x1]+=rim[...,None]*np.array([.05,.16,.75],'f4'); return o
+    o[y0:y1,x0:x1]+=rim[...,None]*np.array([.035,.12,.34],'f4'); return o
 def bloom(im):
     o=np.zeros_like(im); g=im
     for i,a in enumerate((.030,.030,.026,.022,.020,.016)):
@@ -144,10 +144,11 @@ class Shot:
             c=s.cam0; yy,xx=np.mgrid[0:c.h,0:c.w].astype('f4'); a=(xx+.5-c.w/2)/c.fpx; b=(c.h/2-yy-.5)/c.fpx
             Pw=c.pos+s.depth[...,None]*(c.f+a[...,None]*c.r+b[...,None]*c.u); r=np.linalg.norm((Pw-L.IGNP)*[1,1,1.3],axis=-1)
             nz=samp(FBM,(Pw[...,0]*3000).astype('f4'),(Pw[...,1]*3000+Pw[...,2]*2100).astype('f4')); fi=s.P['match'].mean(-1); fi=fi/(cv2.GaussianBlur(fi,(0,0),25)+1e-4)
-            s.r=(r*(1+.16*nz)).astype('f4'); s.nest=((np.hypot(Pw[...,0],Pw[...,1])<.17)&(Pw[...,2]<.115)).astype('f4'); s.fib=np.clip(fi,0,3).astype('f4'); s.nz=nz
+            s.r=(r*(1+.16*nz)).astype('f4'); Rn=np.hypot(Pw[...,0],Pw[...,1]); p0,d0=L.match_B(L.TOUCH); q=Pw-p0; al=q@d0; far=np.linalg.norm(q-al[...,None]*d0,axis=-1)>.0042
+            s.nest=cv2.GaussianBlur(((Rn<.165)&(Pw[...,2]<.024+.060*np.clip(1-(Rn/.13)**2,0,1))&(far|(al<0))).astype('f4'),(0,0),.8); s.fib=np.clip(fi,0,3).astype('f4'); s.nz=nz
             def sp(f,r,sub):
                 g=max(0,(f-L.TOUCH)/74); n=r.poisson((.0+3.0*g+(5 if L.TOUCH<f<L.TOUCH+4 else 0))/sub); rr=.01+.09*g; a=r.uniform(0,6.28,n); q=rr*np.sqrt(r.uniform(0,1,n))
-                return np.stack([L.IGNP[0]*(1-g)+q*np.cos(a),L.IGNP[1]*(1-g)+q*np.sin(a),np.full(n,.07)],1),np.stack([r.normal(0,.10,n),r.normal(0,.10,n),r.uniform(.15,.6,n)],1),r.uniform(.4,1.3,n),r.uniform(.0004,.0011,n)
+                return np.stack([L.IGNP[0]*(1-g)+q*np.cos(a),L.IGNP[1]*(1-g)+q*np.sin(a),np.full(n,.07)],1),np.stack([r.normal(0,.10,n),r.normal(0,.10,n),r.uniform(.15,.6,n)],1),r.uniform(.4,1.3,n),r.uniform(.00012,.00034,n)
             s.sp=Sparks(L.SHOTS['B'],sp,.5,.8,1.6,28.,seed=6)
         else:
             s.P={k:rd(f'{name}_{k}') for k in('low','left','right','moon','ember')}; off=0 if name=='C' else L.SHOTS['C']; s.off=off
@@ -173,25 +174,26 @@ class Shot:
         return ((samp(NT[3],XX*.6,YY*.5+t*420)*m).astype('f4'),(samp(NT[3],XX*.6+200,YY*.5+t*420)*m).astype('f4'))
     def fire(s,im,cam,z,name,i,gain,smk):
         d=np.load(f'{s.sim}/{name}_{i:04d}.npz'); T=d['T'].astype('f4');S_=d['S'].astype('f4'); dx=float(s.meta['dx']); org=s.meta['org'].astype('f8')
-        if name=='tinder': T,S_,org,dx=fine(T,S_,org,dx)
+        if name=='match': T,S_,org,dx=fine(T,S_,org,dx)
+        if name=='tinder':
+            n=T.shape; zz=(org[2]+(np.arange(n[0])+.5)*dx)[:,None,None]; R=np.hypot(*np.meshgrid(org[0]+(np.arange(n[2])+.5)*dx,org[1]+(np.arange(n[1])+.5)*dx))[None]
+            T=(T*L.ss(.0,.024,zz-(.006+.050*np.clip(1-(R/.115)**2,0,1)))).astype('f4'); T,S_,org,dx=fine(T,S_,org,dx)   # flames thin out toward their foot
         o=np.zeros((H,W,3),'f4');tr=np.ones((H,W),'f4')
         march(T,S_,org,dx,cam.pos,cam.r,cam.u,cam.f,cam.fpx,W,H,z,0,W,0,H,float(i%7),gain,smk,o,tr)
-        o=cv2.GaussianBlur(o,(0,0),.8); return im*tr[...,None]+o
+        o=cv2.GaussianBlur(o,(0,0),.8)
+        if name=='match': o*=s.foot; tr=tr*np.exp(-.35*o[...,0])
+        return im*tr[...,None]+o
     def frame(s,f):
         t=f/L.FPS; f=int(f)
         if s.n=='A':
             im=np.maximum(cv2.resize(s.rd(f'A_{f:04d}'),(W,H),interpolation=cv2.INTER_CUBIC),0); cam=L.cam_A(f); I,fl,st=L.flame_A(f); hd,d=L.match_pose(f); x,y,z=cam.project(hd); k=cam.fpx/z; prev,_=L.match_pose(f-5); vel=(hd-prev)[0]/5
-            tt=t+3
-            if fl>0:                             # ignition: turbulent white-hot burst
-                r=np.hypot(XX-x,(YY-y)*.95)/k; th=np.arctan2(y-YY,XX-x); n=samp(FBM,th*70+300,r*60-t*900)+.6*samp(NT[3],XX*.55/k*180,YY*.55/k*180+t*1100); up=np.sin(th)
-                rad=(.45+.85*L.ss(L.IGN,L.IGN+5,f))*(1+.38*n+.55*np.clip(up,-.4,1)); b=np.clip(1-r/np.maximum(rad,.05),0,1); a=1-L.ss(L.IGN+8,L.IGN+20,f)
-                im+=(b**1.3)[...,None]*np.array([7.,3.5,1.15],'f4')*fl*a*1.1
-                im+=np.exp(-(r/.5)**2)[...,None]*np.array([5,3.4,1.6],'f4')*fl*a
-            if st>0:
-                c=L.char_A(f); A=st
-                im+=flame2d(x+.05*k,y+.02*k,k,.35+1.62*A+.5*fl,.335*(.5+.5*A),tt,1,lean=-vel*2.2)
-                q=hd+d*max(c-.25,.1)*.8; x2,y2,_=cam.project(q); g=L.ss(L.IGN+30,L.IGN+70,f)
-                if g>0: im=np.maximum(im,0)+.75*flame2d(x2,y2+.02*k,k,.25+.62*g,.21*g+.02,tt*1.1,5,lean=-.22-vel*2)
+            g=f-L.IGN
+            if g>=0:
+                if not hasattr(s,'meta'): s.meta=dict(np.load(f'{s.sim}/match_meta.npz'))
+                s.foot=(1-.72*(1-fl)*np.exp(-((XX-x-.04*k)/k/.26)**2-((YY-y)/k/.20)**2))[...,None].astype('f4')      # dark zone round the wick
+                im=s.fire(im,cam,np.full((H,W),1e3,'f4'),'match',g,8.5,.10)
+                im+=np.exp(-(np.hypot(XX-x,YY-y)/k/.30)**2)[...,None]*np.array([6,4.0,1.9],'f4')*fl**2       # white-hot chemistry at the head
+                q=hd+d*.10; x2,y2,_=cam.project(q); im+=(np.exp(-((XX-x2)/k/.24)**2-((YY-y2)/k/.15)**2)*st*(1-fl))[...,None]*np.array([.010,.045,.16],'f4')   # blue foot
             im+=s.sp.draw(f,cam,None,1.5)
             # smoke from the strike, lit by the flame then left to the cool rim light
             if f>=L.IGN:
@@ -199,7 +201,7 @@ class Shot:
                 m=np.exp(-((u-sw)/w)**2)*L.ss(.2,1.2,v)*(1-L.ss(a*.10,a*.10+1.6,v))*np.clip(dn,0,1)*(1-L.ss(30,85,a)); im+=m[...,None]*np.array([.20,.135,.10],'f4')*(.3+.9*fl)+m[...,None]*np.array([.02,.028,.045],'f4')
             return grade(im,f,1.0*L.ss(0,10,f))
         if s.n=='B':
-            cam=L.shot_cam('B',f); g=f-L.TOUCH; hz=s.haze(cam,[0,-.02,.07],.07,.30,t,3.*L.ss(0,40,g)) ; wp,z=s.warp(cam,t,hz); p,d=L.match_B(f); mi=.050*(1+.10*L.flick(t,1)); lit=s.P['moon']*.35
+            cam=L.shot_cam('B',f); g=f-L.TOUCH; hz=s.haze(cam,[0,-.02,.07],.07,.30,t,3.*L.ss(0,40,g)) ; wp,z=s.warp(cam,t,hz); p,d=L.match_B(f); mi=.115*(1+.10*L.flick(t,1)); lit=s.P['moon']*.35
             if g<6:
                 q=cv2.resize(s.rd(f'Bm_{min(f,L.TOUCH-1):04d}'),(s.cam0.w,s.cam0.h),interpolation=cv2.INTER_CUBIC); a=L.ss(0,6,g); mt=q*(1-a)+s.P['match']*a
             else: mt=s.P['match']
@@ -212,9 +214,9 @@ class Shot:
                 im=im+(gl*s.nest*L.ss(0,6,g))[...,None]*np.array([1.9,.42,.035],'f4')
             else: im=lit+mt*mi
             im=np.maximum(wp(im),0); x,y,zz=cam.project(p+[0,0,.0]); k=cam.fpx/zz*.0125
-            if g>=0: im=s.fire(im,cam,z,'tinder',min(g,73),48.,1.0)
+            if g>=0: im=s.fire(im,cam,z,'tinder',min(g,73),42.,.8)
             im+=flame2d(x,y,k,1.55+.1*0,.30,t+9,2,lean=.10-.35*(1-L.ss(0,28,f))*L.ss(0,3,f+3),blue=.8)*(1-.75*L.ss(20,55,g))*.8
-            im+=s.sp.draw(f,cam,None,1.1); return grade(im,f,1.0)
+            im+=s.sp.draw(f,cam,z,2.0); return grade(im,f,1.0)
         i=f+s.off; cam=L.shot_cam(s.n,f); hz=s.haze(cam,[0,0,.5],.38,1.7,t,3.2 if s.n=='C' else 1.6); wp,z=s.warp(cam,t,hz); T=i/L.FPS; lu=.55+.45*s.lum[i]; lx=s.lx[i]*2.2
         K={'C':.19,'D':.30}[s.n]; w=[K*1.0*lu*(1+.20*L.flick(T,1)),K*1.25*lu*(1+.26*L.flick(T,2)-lx),K*1.25*lu*(1+.26*L.flick(T,3)+lx)]
         br=1+.25*samp(NT[1],np.full((s.cam0.h,s.cam0.w),0,'f4')+np.arange(s.cam0.w,dtype='f4')[None]*.5,np.arange(s.cam0.h,dtype='f4')[:,None]*.5+T*40)
