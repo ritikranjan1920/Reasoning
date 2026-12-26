@@ -18,13 +18,13 @@ out+=st(lp(noise(),180)*env([(0,0),(ig,0),(ig+.09,1.5),(ig+.6,.25),(ig+1.6,0),(T
 fl=1+.7*lp(noise(),9)*40/ (np.std(lp(noise(),9))*40*3)
 out+=st(bp(noise(),90,700)*fl*env([(0,0),(ig+.5,0),(ig+1.4,.05),(TT,.055),(C,.02),(T,0)]))
 # fire body
-sw=lp(noise(),3); sw/=sw.std(); roar=lp(noise(),320)*(1+.28*sw); out+=np.stack([roar,np.roll(roar,900)],1)*env([(0,0),(TT+.3,0),(C-.6,.42),(C,.62),(C+.1,1.25),(D-.05,1.25),(D+.05,.62),(T-1.4,.55),(T,0)])[:,None]
+sw=lp(noise(),3); sw/=sw.std(); roar=lp(noise(),320)*(1+.28*sw); out+=np.stack([roar,np.roll(roar,900)],1)*env([(0,0),(TT+.3,0),(C-.6,.24),(C,.36),(C+.1,.80),(D-.05,.80),(D+.05,.36),(T-1.4,.32),(T,0)])[:,None]
 hiss=bp(noise(),1200,6000)*(1+.3*np.roll(sw,5000)); out+=np.stack([hiss,np.roll(hiss,700)],1)*env([(0,0),(TT,0),(TT+.6,.012),(C,.018),(C+.1,.034),(D,.034),(D+.1,.016),(T-1,.014),(T,0)])[:,None]
 # crackles and pops
 rate=env([(0,0),(ig+.8,0),(ig+1,2),(TT,3),(TT+.5,16),(C,30),(D,30),(D+.1,20),(T-1.2,16),(T,3)])
 for k in np.where(r.random(N)<rate/R)[0]:
     big=r.random()<.10; n=int(R*(.05 if big else r.uniform(.004,.016))); e=np.exp(-np.arange(n)/(n*(.20 if big else .25))); f=r.uniform(700,1600) if big else r.uniform(1800,6500)
-    x=e*(r.normal(size=n)*.6+np.sin(2*np.pi*f*np.arange(n)/R)); a=(.30 if big else .10)*r.uniform(.3,1)*(1 if t[k]>TT else .35)*(.7 if t[k]>D else 1.); q=min(n,N-k); out[k:k+q]+=st(x[:q]*a,r.uniform(-.7,.7))
+    x=e*(r.normal(size=n)*.6+np.sin(2*np.pi*f*np.arange(n)/R)); a=(.85 if big else .27)*r.uniform(.3,1)*(1 if t[k]>TT else .35)*(.7 if t[k]>D else 1.); q=min(n,N-k); out[k:k+q]+=st(x[:q]*a,r.uniform(-.7,.7))
 # night
 def cricket(f,rt,p,g):
     ph=(t*rt)%1; b=(ph<.42)*np.abs(np.sin(np.pi*ph/.14))**1.2; out[:]+=st(np.sin(2*np.pi*f*t)*b*g*(.7+.3*np.sin(t*.7+f)),p)
@@ -36,4 +36,4 @@ for f,a,p in((55,.050,0),(82.4,.032,-.3),(110,.026,.3),(164.8,.014,-.5),(220,.01
     m=env([(0,0),(ig+1,.25),(TT,.35),(C,.7),(D,1.),(D+2,1.35),(T-1.2,.9),(T,0)]) if f<200 else env([(0,0),(C,0),(D,.35),(D+2.2,1.3),(T-1.2,.9),(T,0)])
     out+=np.stack([np.sin(2*np.pi*(f*1.0015)*t+1),np.sin(2*np.pi*(f*.9985)*t)],1)*(m*a*(1+.15*np.sin(t*1.1+f)))[:,None]
 n=int(R*1.3); ir=r.normal(size=(n,2))*np.exp(-np.arange(n)/R*5)[:,None]; ir/=np.sqrt((ir**2).sum(0)); wet=np.stack([fftconvolve(out[:,i],ir[:,i])[:N] for i in(0,1)],1); out=out+.13*wet
-out*=.80/np.percentile(np.abs(out),99.9); out=np.tanh(out); out*=.89/np.abs(out).max(); wavfile.write(sys.argv[1],R,(out*32767).astype('i2')); print(T,'s, rms',np.sqrt((out**2).mean()))
+out*=.80/np.percentile(np.abs(out),99.9); out=np.tanh(out); out*=.72/np.abs(out).max(); wavfile.write(sys.argv[1],R,(out*32767).astype('i2')); print(T,'s, rms',np.sqrt((out**2).mean()))
