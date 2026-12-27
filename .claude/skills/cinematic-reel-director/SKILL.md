@@ -1,6 +1,6 @@
 ---
 name: cinematic-reel-director
-description: Turns a shared Google Photos album link or a local folder of photos and videos into a cinematic, beat-synced vertical edit - Instagram Reel, YouTube Short, or Instagram Story sequence. Covers media download, quality filtering, visual curation, trend/song/B-roll research, storyline, color grade, captions, FFmpeg rendering, and visual QA. Use whenever the user shares a Google Photos link or media folder and wants a reel, short, story, montage, recap, travel or event edit, or slideshow-style video from their own footage, even if they do not say "reel". Not for generating footage from a text prompt.
+description: Plans, writes and edits Instagram Reels, YouTube Shorts and Stories in the user's own voice - relatable desi humour, Jaipur events, concerts, Bollywood promotions, cafés, trends and lifestyle. Turns a Google Photos album link or local folder of photos and videos into a finished beat-synced vertical video (curation, song and trend research, captions, color grade, FFmpeg render, QA), and also writes reel ideas, hooks, scripts, shot lists, CTAs and post captions, or tightens existing ones, with no footage needed. Use whenever the user shares a photo album or media folder and wants a reel, short, story, montage or recap, or asks for a reel idea, hook, script, Hinglish caption or feedback on a reel. Not for generating footage from a text prompt.
 compatibility: Requires Python 3.9+, ffmpeg/ffprobe (with libass and zscale), Pillow, numpy, requests; optional pillow-heif (iPhone HEIC photos), librosa, yt-dlp. Needs network access to Google Photos and web search for trend, song and B-roll discovery.
 allowed-tools: Bash Read Write Glob Grep WebSearch WebFetch
 ---
@@ -10,6 +10,18 @@ allowed-tools: Bash Read Write Glob Grep WebSearch WebFetch
 Transform raw photos and videos from a Google Photos link (or local folder) into a cohesive, trend-aware, cinema-grade **Instagram Reel / YouTube Short (9:16)** and/or **Instagram Story sequence**.
 
 This skill combines **cinema storytelling**, **cinematography**, **photography composition**, **trend/audio/B-roll research**, and **beat-synced FFmpeg editing** into one end-to-end director's workflow.
+
+## The User's Playbook Comes First
+
+Read `references/reel-playbook.md` at the start of every job. It is the user's own rulebook for reel types, hooks, voice, on-screen text, CTAs and captions. The other references supply craft (framing, cutting, color, music) in service of it. Where they disagree, follow the playbook: the goal is a specific, recognisably personal reel, and cinematic polish that makes it generic is a loss.
+
+**Never invent the personal part.** Reactions, fails, opinions and what happened on the day have to come from the footage or the user. If the footage does not show them, ask one short question (for example, "what was the funniest or most annoying part?") or offer lines clearly marked as suggestions. Check dates, prices, venues and release details with `WebSearch` before putting them on screen; leave out what you cannot confirm. If the post looks sponsored or invited, ask whether it needs a disclosure.
+
+### Writing-only requests
+
+If the user wants an idea, hook, script, caption or feedback and has no footage to edit, skip the stages below. Pick the reel type from playbook sections 3 and 12, then deliver: the one-sentence central idea, 2–3 hook options, the script as short spoken Hinglish lines with the visual and on-screen text beside each beat, one CTA, and a caption in the section 10 pattern. Run the section 4 hook checks and section 11 checklist yourself and fix what fails before replying. When tightening an existing script, say what you cut and why.
+
+---
 
 ## Workspace Layout
 
@@ -59,6 +71,7 @@ Read `references/trends-music-and-broll.md` before executing this stage.
 3. **Complementary B-Roll Discovery**: Identify **story gaps** in the user's Google Photos (e.g., missing establishing shot, missing transition breather, missing atmospheric texture like clouds, rain, city lights, or ocean waves).
    - Search Pexels, Pixabay, Coverr, or archival sources for 2–5 high-aesthetic vertical (or crop-friendly 4K) B-roll clips that **match the color temperature and grain** of the user's footage.
    - Save chosen B-roll clips into `./reel_project/run/broll/`. Keep user media as **75–85%+** of total screen time so the reel stays personal and authentic.
+   - Use stock only for generic texture (sky, rain, lights). Never let it stand in for the actual event, café, crowd, food or celebrity, because viewers will take it as what the user saw.
 
 ---
 
@@ -66,10 +79,11 @@ Read `references/trends-music-and-broll.md` before executing this stage.
 
 Read `references/cinema-storytelling-and-cinematography.md` before designing the cut.
 
-Never assemble a flat chronological slideshow. Build a **cinema micro-story**:
+Never assemble a flat chronological slideshow.
 
-1. **Choose the Narrative Structure** (match to footage + format):
-   - **Reel / Short (18–45s sweet spot)**:
+1. **Choose the Reel Type**: Pick one type from playbook section 3 (the section 12 guide helps) and write the reel's single central sentence. Drop any clip that does not support it, however pretty. The type's own structure sets the order of beats. Section 12 also mentions tutorial-style reels without giving a structure; for those, show the result first, then the steps, then the result again.
+2. **Shape the Pacing** (match to footage + format):
+   - **Montage-led Reel / Short (18–45s; events, concerts, cafés, travel)**: lay the type's beats over this arc. Skits, trend reels, emotional stories and quiet day-in-the-life reels should *not* be forced into it: skits cut on lines and reactions, trends on the audio's beats, and quiet reels keep a soft opening and need no loud hook or CTA.
      - **0.0–2.0s — The Visual Hook**: Start *in medias res* with the highest-intrigue frame (motion, contrast, human emotion, or unexpected detail) paired with a crisp 3–7 word on-screen hook.
      - **2.0–10.0s — World-Building (Setup)**: Wide establishing shot -> atmospheric insert -> medium subject shot. Let the viewer feel the place/mood.
      - **10.0–22.0s — Rising Momentum / Montage**: Accelerate cut cadence as music builds. Alternate shot scales (wide -> close-up -> detail) and match motion direction. Use the **Kuleshov effect** so juxtaposed stills and clips imply emotion.
@@ -78,9 +92,10 @@ Never assemble a flat chronological slideshow. Build a **cinema micro-story**:
    - **Instagram Story Sequence (3–6 cards, 8–15s each)**:
      - Design each card as a mini-chapter with a clear visual focal point, breathing room for native IG stickers/text, and a cliffhanger or curiosity bridge into the next tap.
 
-2. **Director's Pitch Gate (Unless User Asked for Full Auto)**:
+3. **Director's Pitch Gate (Unless User Asked for Full Auto)**:
    Present a concise plan before rendering:
-   - **Storyline & Vibe** (1–2 sentences + chosen trend format)
+   - **Reel Type & Central Idea** (one sentence), plus the tension beat and the payoff
+   - **Hook** (2–3 options: on-screen text + first frame) and the **one CTA**
    - **Song Choice** (title, vibe, BPM, drop timestamp)
    - **Selected Hero Shots + B-Roll** (ordered beat list)
    - **Color Grade & Typography Style**
@@ -151,7 +166,8 @@ Consult `references/ffmpeg-editing-cookbook.md` if you need custom FFmpeg filter
      ]
    }
    ```
-2. Author `./reel_project/run/output/captions.srt` with minimal, high-impact poetic or story-driven text (3–6 words per beat, timed to narrative turns, never cluttering the frame).
+2. Author `./reel_project/run/output/captions.srt` in the user's voice: everyday Hinglish in Roman script, 3–7 words per beat, readable in one glance and understandable with sound off. Put the searchable noun (Jaipur, the event, café or movie name) early. Support the visual rather than describing it, and do not explain a joke after the punchline.
+   - **Dialogue:** set `"dialogue": true` on any video clip where someone speaks (skit lines, reactions, a verdict to camera). Its sound plays at full volume and the music dips to `audio.dialogue_music_volume` (default 0.15). Otherwise ambience plays at `clip_audio_volume`; override one clip with `audio_volume`, for example to bring up crowd noise at a concert peak.
 3. Render a **draft** first (half resolution, much faster), check it as in Stage 6, and fix the EDL until it is right:
    ```bash
    python3 "${CLAUDE_SKILL_DIR}/scripts/assemble_reel.py" --draft \
@@ -175,7 +191,8 @@ Consult `references/ffmpeg-editing-cookbook.md` if you need custom FFmpeg filter
 1. **Inspect `verify_strip.jpg`** (generated automatically by `assemble_reel.py`: the middle frame of every clip, in order) using `Read`, for the draft and again for the final:
    - Check every frame for bad vertical crops (cut-off faces/subjects), caption collisions with Reels/Shorts UI safe zones, exposure/color mismatches between user clips and B-roll, or black frames.
    - If any defect appears, adjust `crop_anchor`, `start`, `duration`, or `color_grade` in `edl.json` and re-render.
-2. **Deliver the Final Package**:
+2. **Run the playbook checklist** (section 11, "Before editing" and "Before posting") against the draft. Fix failures in the EDL; tell the user about any that need their input or new footage.
+3. **Deliver the Final Package**:
    - Paths to `reel.mp4` (and `stories/` if generated)
    - Brief Director's Notes (story arc, chosen song + exact audio sync point for native Instagram audio swap if applicable)
-   - Ready-to-post **Hook / Caption**, **3–5 targeted hashtags**, and **cover frame timestamp** recommendation.
+   - Ready-to-post **caption** (playbook section 10: opening line, one detail not in the reel, one question or action), **3–5 relevant hashtags**, and **cover frame timestamp** recommendation.

@@ -27,7 +27,13 @@ unzip cinematic-reel-director-claude-skill.zip -d .claude/skills/
 - **Required**: `python3` (3.9+), `ffmpeg` & `ffprobe`, Python packages: `pip install requests pillow numpy`
 - **Optional (Recommended)**: `yt-dlp` (reference audio / archival clips), `pillow-heif` (iPhone HEIC photos), `librosa` (advanced beat tracking)
 
+## Your Playbook
+`references/reel-playbook.md` holds the creative rules (reel types, hooks, voice, CTAs, captions) and takes priority over the other references. Edit it to change how reels are written.
+
 ## Usage Examples in Claude Code
+```text
+/cinematic-reel-director write a Hinglish POV script about family marriage questions at a Jaipur wedding
+```
 ```text
 /cinematic-reel-director https://photos.app.goo.gl/yourAlbumLink moody travelogue reel
 ```

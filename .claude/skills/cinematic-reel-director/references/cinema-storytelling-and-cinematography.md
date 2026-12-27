@@ -1,6 +1,6 @@
 # Cinema Storytelling, Cinematography, Photography & Editing Craft Guide
 
-Reference guide for `cinematic-reel-director`. Load this file during Stage 3 (Storyline) and Stage 4 (Visual Direction & Editing).
+Reference guide for `cinematic-reel-director`. Load this file during Stage 3 (Storyline) and Stage 4 (Visual Direction & Editing). `reel-playbook.md` takes priority on story structure, hooks and text; the arc below suits montage-led reels.
 
 ---
 
@@ -19,7 +19,7 @@ Great Reels and Stories are **miniature films**, not chronological slideshows. E
 
 ### Core Cinema Principles
 - **The Kuleshov Effect**: Meaning happens *between* two shots, not inside one. Cutting from a person looking off-frame -> a sweeping landscape creates longing/wonder; cutting from a quiet morning cup -> a chaotic neon street creates contrast.
-- **Show, Don't Explain**: Let visual details carry the story. Avoid literal captions like *"Then we went to the beach."* Use evocative subtext like *"48 hours without checking the clock."*
+- **Show, Don't Explain**: Let visual details carry the story. Avoid literal captions like *"Then we went to the beach."* Use a specific personal observation, like *"Simple café plan tha, bill dekh ke personality change ho gayi."*
 - **Visual Motifs & Callbacks**: Pair an opening visual motif (e.g., stepping onto a plane, opening curtains, morning shadow) with a closing echo (landing lights, night window, sunset shadow) so the loop feels intentional.
 - **Story Sequences (Instagram Stories)**: Treat 3–6 cards as chapters:
   - Card 1: Curiosity / mood setter (clean visual, minimal text)

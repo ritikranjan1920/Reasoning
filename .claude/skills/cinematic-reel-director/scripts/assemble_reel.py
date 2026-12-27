@@ -96,6 +96,8 @@ def validate_edl(edl: Dict[str, Any]) -> None:
             errors.append(f"{where}: type must be photo or video")
         if float(c.get("duration", 0)) <= 0:
             errors.append(f"{where}: duration must be > 0")
+        if c.get("dialogue") and (c.get("type") != "video" or abs(float(c.get("speed", 1.0)) - 1.0) >= 0.05):
+            errors.append(f"{where}: dialogue needs a video clip at speed 1.0")
         if float(c.get("speed", 1.0)) <= 0:
             errors.append(f"{where}: speed must be > 0")
         t = c.get("transition_out", "cut")
@@ -327,27 +329,38 @@ def main() -> None:
                 print(f"WARNING: music has only {max(left, 0):.1f}s after start_sec for a {total_dur:.1f}s reel; "
                       "the end will be silent.", file=sys.stderr)
             cmd += ["-ss", f"{m_start:.3f}", "-t", f"{total_dur:.4f}", "-i", str(music)]
+            # Dip the music under dialogue, with short ramps so the change is not a jolt
+            duck = float(audio_cfg.get("dialogue_music_volume", 0.15))
+            dips = "".join(
+                f"*(1-{1 - duck:.3f}*clip(min((t-{starts[i] / fps:.3f})/0.15+1\\,({starts[i + 1] / fps:.3f}-t)/0.15+1)\\,0\\,1))"
+                for i, c in enumerate(clips) if c.get("dialogue")
+            )
             graph += (
                 f";[{n_inputs}:a]{to_stereo},afade=t=in:st=0:d={fade_in},"
                 f"afade=t=out:st={max(0.0, total_dur - fade_out):.3f}:d={fade_out},"
-                f"volume={float(audio_cfg.get('music_volume', 0.92))}[mus]"
+                f"volume={float(audio_cfg.get('music_volume', 0.92))}{dips}:eval=frame[mus]"
             )
             mix.append("[mus]")
             n_inputs += 1
-        if keep_clip_audio:
+        if keep_clip_audio or any(c.get("dialogue") for c in clips):
             for i, clip in enumerate(clips):
+                if not (keep_clip_audio or clip.get("dialogue")):
+                    continue
                 # Speed-changed clips stay silent: pitch-shifted ambience sounds like a mistake.
                 if clip["type"] != "video" or abs(float(clip.get("speed", 1.0)) - 1.0) >= 0.05:
                     continue
                 if not probe_video(Path(clip["path"]))["has_audio"]:
+                    if clip.get("dialogue"):
+                        print(f"WARNING: clips[{i}] is marked dialogue but has no audio track", file=sys.stderr)
                     continue
+                ambience = 1.0 if clip.get("dialogue") else float(audio_cfg.get("clip_audio_volume", 0.25))
                 d = (starts[i + 1] - starts[i]) / fps
                 cmd += ["-ss", f"{float(clip.get('start', 0.0)):.3f}", "-t", f"{d:.4f}", "-vn",
                         "-i", str(Path(clip["path"]).resolve())]
                 graph += (
                     f";[{n_inputs}:a:0]{to_stereo},afade=t=in:d=0.03,"
                     f"afade=t=out:st={max(0.0, d - 0.03):.3f}:d=0.03,"
-                    f"volume={float(audio_cfg.get('clip_audio_volume', 0.25))},"
+                    f"volume={float(clip.get('audio_volume', ambience))},"
                     f"adelay={round(starts[i] / fps * 1000)}:all=1[amb{i}]"
                 )
                 mix.append(f"[amb{i}]")
