@@ -1,6 +1,8 @@
 /**
  * Pulls your own YouTube analytics into this spreadsheet.
- * Run refresh() once, then use the "YouTube Analytics" menu in the sheet.
+ * Everything is run from the "YouTube Analytics" menu in the sheet: connect the channel once, then refresh.
+ * The channel has its own sign-in (a Google Cloud OAuth client), because Apps Script's cannot reach a Brand Account.
+ * CLIENT_ID and CLIENT_SECRET are kept in Project Settings > Script Properties, never in this file.
  * Access is read-only for YouTube; it writes only to this spreadsheet.
  */
 
@@ -24,11 +26,83 @@ const METRICS = ['views', 'engagedViews', 'averageViewDuration', 'averageViewPer
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('YouTube Analytics')
+    .addItem('Connect channel', 'connectChannel')
     .addItem('Refresh now', 'refresh')
     .addItem('Turn on daily refresh', 'turnOnDailyRefresh')
     .addItem('Turn off daily refresh', 'turnOffDailyRefresh')
     .addToUi();
 }
+
+const YOUTUBE_SCOPES = ['https://www.googleapis.com/auth/youtube.readonly', 'https://www.googleapis.com/auth/yt-analytics.readonly'];
+
+/** Opens the sign-in link, or says what is still missing. Run it from the sheet's menu, not the editor. */
+function connectChannel() {
+  const { id, secret } = client_();
+  let body;
+  if (!id || !secret) {
+    body = `<p>In Apps Script, open Project Settings and add two Script Properties: <b>CLIENT_ID</b> and <b>CLIENT_SECRET</b>.</p>
+      <p>The OAuth client in Google Cloud needs this authorized redirect URI:</p>
+      <textarea readonly rows="4" style="width:100%" onclick="this.select()">${redirectUri_()}</textarea>`;
+  } else {
+    const state = ScriptApp.newStateToken().withMethod('finishConnect').withTimeout(3600).createToken();
+    const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + encode_({
+      client_id: id, redirect_uri: redirectUri_(), response_type: 'code', scope: YOUTUBE_SCOPES.join(' '),
+      access_type: 'offline', prompt: 'select_account consent', state });
+    body = `<p>Sign in, then choose the <b>channel</b> you want in this sheet, not your email.</p>
+      <p><a href="${url.replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Choose channel</a></p>
+      <p>Then come back, close this box and use Refresh now.</p>`;
+  }
+  SpreadsheetApp.getUi().showModalDialog(
+    HtmlService.createHtmlOutput(`<div style="font-family:Arial;font-size:14px">${body}</div>`).setWidth(460).setHeight(240), 'Connect channel');
+}
+
+/** Google sends the browser here after the channel is chosen. */
+function finishConnect(request) {
+  const code = request.parameter.code;
+  if (!code) return HtmlService.createHtmlOutput('Not connected. Close this tab and try Connect channel again.');
+  const token = token_({ grant_type: 'authorization_code', code, redirect_uri: redirectUri_() });
+  if (!token.refresh_token) throw new Error('Google sent no refresh token. Try Connect channel again.');
+  PropertiesService.getUserProperties().setProperty('REFRESH_TOKEN', token.refresh_token);
+  accessToken_ = token.access_token;
+  return HtmlService.createHtmlOutput('Connected. Close this tab, go back to the sheet and choose Refresh now.');
+}
+
+function client_() {
+  const properties = PropertiesService.getScriptProperties();
+  return { id: (properties.getProperty('CLIENT_ID') || '').trim(), secret: (properties.getProperty('CLIENT_SECRET') || '').trim() };
+}
+
+function redirectUri_() { return `https://script.google.com/macros/d/${ScriptApp.getScriptId()}/usercallback`; }
+
+function encode_(params) {
+  return Object.keys(params).filter(key => params[key] !== undefined)
+    .map(key => `${key}=${encodeURIComponent(params[key])}`).join('&');
+}
+
+function token_(fields) {
+  const { id, secret } = client_();
+  const response = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post', payload: { client_id: id, client_secret: secret, ...fields }, muteHttpExceptions: true });
+  const answer = JSON.parse(response.getContentText());
+  if (response.getResponseCode() === 200) return answer;
+  if (answer.error === 'invalid_grant') throw new Error('The channel sign-in has expired. Use Connect channel in the sheet menu again.');
+  throw new Error(`Google sign-in failed: ${answer.error_description || answer.error}`);
+}
+
+let accessToken_;
+function get_(url, params) {
+  if (!accessToken_) {
+    const saved = PropertiesService.getUserProperties().getProperty('REFRESH_TOKEN');
+    if (!saved) throw new Error('No channel connected yet. Use Connect channel in the sheet menu first.');
+    accessToken_ = token_({ grant_type: 'refresh_token', refresh_token: saved }).access_token;
+  }
+  const response = UrlFetchApp.fetch(`${url}?${encode_(params)}`, {
+    headers: { Authorization: 'Bearer ' + accessToken_ }, muteHttpExceptions: true });
+  const answer = JSON.parse(response.getContentText());
+  if (response.getResponseCode() !== 200) throw new Error((answer.error && answer.error.message) || 'YouTube did not answer.');
+  return answer;
+}
+function youtube_(resource, params) { return get_('https://www.googleapis.com/youtube/v3/' + resource, params); }
 
 function turnOnDailyRefresh() {
   turnOffDailyRefresh();
@@ -76,17 +150,17 @@ function readSettings_(book) {
 }
 
 function fetchAll_(maxVideos) {
-  const channel = (YouTube.Channels.list('snippet,contentDetails', { mine: true }).items || [])[0];
-  if (!channel) throw new Error('No YouTube channel on this Google account. Run it again and choose the account or brand channel that owns your videos.');
+  const channel = (youtube_('channels', { part: 'snippet,contentDetails', mine: true }).items || [])[0];
+  if (!channel) throw new Error('The account you chose has no YouTube channel. Use Connect channel again and pick the channel itself.');
   const problems = [];
   const today = new Date().toISOString().slice(0, 10);
-  const query = options => YouTubeAnalytics.Reports.query(
+  const query = options => get_('https://youtubeanalytics.googleapis.com/v2/reports',
     { ids: 'channel==MINE', startDate: '2005-02-14', endDate: today, ...options }).rows || [];
 
   const ids = [];
   let pageToken;
   do {
-    const page = YouTube.PlaylistItems.list('contentDetails', {
+    const page = youtube_('playlistItems', { part: 'contentDetails',
       playlistId: channel.contentDetails.relatedPlaylists.uploads, maxResults: 50, pageToken });
     (page.items || []).forEach(item => ids.push(item.contentDetails.videoId));
     pageToken = page.nextPageToken;
@@ -99,7 +173,7 @@ function fetchAll_(maxVideos) {
     const stats = {};
     query({ metrics: METRICS.join(','), dimensions: 'video', filters: 'video==' + batch.join(','), maxResults: 50, sort: '-views' })
       .forEach(row => { stats[row[0]] = row.slice(1); });
-    const details = YouTube.Videos.list('snippet,contentDetails', { id: batch.join(','), maxResults: 50 }).items || [];
+    const details = youtube_('videos', { part: 'snippet,contentDetails', id: batch.join(','), maxResults: 50 }).items || [];
     details.sort((a, b) => batch.indexOf(a.id) - batch.indexOf(b.id));
     details.forEach(video => {
       const id = video.id, title = video.snippet.title, seconds = seconds_(video.contentDetails.duration);
