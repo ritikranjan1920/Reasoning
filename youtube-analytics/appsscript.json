@@ -1,0 +1,17 @@
+{
+  "timeZone": "Etc/UTC",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "dependencies": {
+    "enabledAdvancedServices": [
+      { "userSymbol": "YouTube", "serviceId": "youtube", "version": "v3" },
+      { "userSymbol": "YouTubeAnalytics", "serviceId": "youtubeAnalytics", "version": "v2" }
+    ]
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+    "https://www.googleapis.com/auth/spreadsheets.currentonly",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ]
+}
