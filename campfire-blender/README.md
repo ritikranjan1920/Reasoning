@@ -15,7 +15,7 @@ A 19.8-second film, 2.39:1 inside 1920×1080, 24 fps. No downloaded models, text
 - `scene.py`: builds the sets in Blender and renders them with Cycles, one plate per light.
 - `firesim.py`: 3D fluid solver for the `match`, `tinder` and `camp` fires.
 - `comp.py`: mixes light plates, ray-marches the fire against scene depth, adds burn spread, sparks, haze, stars, bloom and grade.
-- `sound.py`: synthesised soundtrack.
+- `audio/`: sound design, sources and finished soundtrack; `cues.py` takes its timing from `layout.py`.
 - `render_all.sh`, `finish.sh`: Blender queue, then final encode.
 
 ## Rebuild

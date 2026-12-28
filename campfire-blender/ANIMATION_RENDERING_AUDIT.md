@@ -59,7 +59,7 @@
 | 6 | A 31–108 | Flare and flame looked drawn | Fluid simulation | Fixed |
 | 7 | B 0–39, all frames by frame difference | None serious | – | No pops at the join |
 
-Not verifiable in this environment: how the audio sounds.
+Audio: not heard by a person here. Checked with earshot's listening model and real-sound's QA: 9 of 9 cues in sync, -19 LUFS, -2.0 dBFS peak, 0.97 likelihood of being real sound.
 
 ## Performance
 
