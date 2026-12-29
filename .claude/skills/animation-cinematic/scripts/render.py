@@ -11,13 +11,14 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 for a in ('project', 'out', 'shot', 'what'): ap.add_argument(a)
 ap.add_argument('--scale', type=float, default=1.); ap.add_argument('--spp', type=int, default=32); ap.add_argument('--range', type=int, nargs=2); ap.add_argument('--step', type=int, default=1)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+if a.what.startswith('depth'): a.scale = 1.      # comp needs exact per-pixel distances
 from cine import core
 film = core.load_film(a.project); shot = film.SHOTS[a.shot]
 if a.what == 'all':
     bad = 0
     for p in ['depth']+[l.name for l in shot.lights]+list(getattr(film, 'EXTRA_PASSES', ['moon', 'ember'])):
         if os.path.exists(f'{a.out}/{a.shot}_{p}.exr'): print('have', p, flush=True); continue
-        t = time.time(); r = subprocess.run([sys.executable, __file__, a.project, a.out, a.shot, p, '--scale', str(1. if p == 'depth' else a.scale), '--spp', str(a.spp)]).returncode; bad |= r; print(p, 'FAILED' if r else 'ok', f'{time.time()-t:.0f}s', flush=True)
+        t = time.time(); r = subprocess.run([sys.executable, __file__, a.project, a.out, a.shot, p, '--scale', str(a.scale), '--spp', str(a.spp)]).returncode; bad |= r; print(p, 'FAILED' if r else 'ok', f'{time.time()-t:.0f}s', flush=True)
     sys.exit(bad)
 import bpy, numpy as np
 from mathutils import Matrix
@@ -43,7 +44,7 @@ if a.what == 'frames':
         S.frame_set(f); setm.animate(a.shot, f); c = shot.cam(f); camera(c); go(p, c); print('frame', f, flush=True)
     sys.exit()
 c = shot.plate_cam()
-if a.what == 'depth':          # one centred sample, no blur: exact distances
+if a.what.startswith('depth'):          # one centred sample, no blur: exact distances
     camera(c, False); cy.samples = 1; cy.use_denoising = False; cy.pixel_filter_type = 'BOX'; cy.filter_width = .01; S.view_layers[0].use_pass_z = True
     if hasattr(im, 'media_type'): im.media_type = 'MULTI_LAYER_IMAGE'
     else: im.file_format = 'OPEN_EXR_MULTILAYER'

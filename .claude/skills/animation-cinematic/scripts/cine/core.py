@@ -53,6 +53,7 @@ class Fire:
     burn: object = 3.; buoy: float = 9.; confine: float = .3; substeps: int = 3; prerun: int = 0
     force: object = None        # force(t, g, T) -> (ax, ay, az) accelerations, or None
     smoke: float = .3; smoke_source: object = None; smoke_decay: float = .55
+    lift: float = .35           # how strongly smoke itself rises, as a fraction of buoy; negative = heavy, falling powder or mist
     drag: float = 0.            # sideways air drag per second: how fast a gust dies
     updraft: tuple = None       # (speed, radius, z_from): standing flow, stops mushroom-shaped starts
     logs: list = field(default_factory=list)   # capsules (p, q, radius) the flow goes around

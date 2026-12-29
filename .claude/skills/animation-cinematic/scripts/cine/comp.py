@@ -7,7 +7,7 @@ from .core import ss, flick
 FT = dict(fastmath=True, parallel=True, cache=True)
 
 @njit(**FT)
-def march(T,S,org,dx,pos,r,u,f,fpx,W,H,depth,seed,gain,smk,ramp,lit,amb,out,tr):
+def march(T,S,org,dx,pos,r,u,f,fpx,W,H,depth,seed,gain,smk,ramp,lit,amb,shade,out,tr):
     """Emission + smoke through the grid, stopped by scene depth. ramp = (g0,g1,b0,b1) flame colour."""
     nz,ny,nx=T.shape; hi=np.array([org[0]+nx*dx,org[1]+ny*dx,org[2]+nz*dx])
     for py in prange(H):
@@ -32,7 +32,7 @@ def march(T,S,org,dx,pos,r,u,f,fpx,W,H,depth,seed,gain,smk,ramp,lit,amb,out,tr):
                         q=min(max((v-.03)/.22,0.),1.);q=q*q*(3-2*q);core=min(max((v-.55)/.4,0.),1.);e=q*(1-.80*core)*gain;m=min(max((v-.05)/.50,0.),1.)
                         R+=tau*e*st*ln;G+=tau*e*st*ln*(ramp[0]+ramp[1]*m);B+=tau*e*st*ln*(ramp[2]+ramp[3]*m);tau*=np.exp(-e*st*ln*.035)
                     if s>.002:
-                        ab=s*smk*st*ln;g=np.exp(-(pos[2]+d2*t-org[2])/(.33*nz*dx));R+=tau*ab*(lit[0]*g+amb[0]);G+=tau*ab*(lit[1]*g+amb[1]);B+=tau*ab*(lit[2]*g+amb[2]);tau*=np.exp(-ab)
+                        ab=s*smk*st*ln;g=np.exp(-(pos[2]+d2*t-org[2])/(.33*nz*dx));sh=np.exp(-shade*s);R+=tau*ab*sh*(lit[0]*g+amb[0]);G+=tau*ab*sh*(lit[1]*g+amb[1]);B+=tau*ab*(sh*.8+.2)*(lit[2]*g+amb[2]);tau*=np.exp(-ab)
                 t+=st
             out[py,px,0]=R;out[py,px,1]=G;out[py,px,2]=B;tr[py,px]=tau
 @njit(**FT)
@@ -75,7 +75,8 @@ class Sparks:
                 if floor is not None:h=P[:,2]<floor;P[h,2]=floor;V[h,2]*=-.4;V[h,:2]*=.6
                 o.append((Q,P.copy(),A/LF,Z.copy(),ph.copy()));m=A<LF;P,V,A,LF,Z,ph=P[m],V[m],A[m],LF[m],Z[m],ph[m]
             if f>=0:s.seg[f]=o
-    def draw(s, f, cam, depth=None, gain=1.):
+    def draw(s, f, cam, depth=None, gain=1., color=None):
+        """color=(r,g,b) for snow, dust or rain; without it particles cool like embers."""
         W,H=cam.w,cam.h;im=np.zeros((H,W,3),'f4')
         for Q,P,a,Z,ph in s.seg.get(f,[])[2:]:             # half-frame shutter
             if not len(P):continue
@@ -84,7 +85,8 @@ class Sparks:
                 if a[i]>=1 or z1[i]<=1e-3 or z0[i]<=1e-3 or not(0<=x1[i]<W and 0<=y1[i]<H) or abs(x0[i])>4*W or abs(y0[i])>4*H:continue
                 if depth is not None and depth[int(y1[i]),int(x1[i])]<z1[i]*.995:continue
                 px=Z[i]*cam.fpx/z1[i];h=1-a[i];e=gain*(.75+.25*np.sin(ph[i]*10+f*1.9))*h**.8*min(1,a[i]*12)*min(px,1.)**1.2/max(1,np.hypot(x1[i]-x0[i],y1[i]-y0[i])/3/max(px,1))**.6
-                cv2.line(im,(int(x0[i]*16),int(y0[i]*16)),(int(x1[i]*16),int(y1[i]*16)),(e*4.2,e*(.35+1.35*h*h),e*(.02+.42*h**4)),max(1,int(round(px))),cv2.LINE_AA,4)
+                rgb=(e*4.2,e*(.35+1.35*h*h),e*(.02+.42*h**4)) if color is None else (e*color[0],e*color[1],e*color[2])
+                cv2.line(im,(int(x0[i]*16),int(y0[i]*16)),(int(x1[i]*16),int(y1[i]*16)),rgb,max(1,int(round(px))),cv2.LINE_AA,4)
         return cv2.GaussianBlur(im,(0,0),.7)*1.5
 
 class Ctx:
@@ -116,6 +118,10 @@ class Ctx:
         if a is None:raise FileNotFoundError(f'no rendered frames for shot {s.name}: render.py ... {s.name} frames')
         r=lambda i:np.clip(exr.read(p(i)),0,400);im=r(a) if a==b else r(a)*(1-(f-a)/(b-a))+r(b)*((f-a)/(b-a));return cv2.resize(im.astype('f4'),(s.W,s.H),interpolation=cv2.INTER_CUBIC).clip(0)
     def mix(s, **w): return sum(s.plate(k)*np.float32(v) for k,v in w.items())
+    def use_depth(s, p, mask):
+        """Where mask (plate size, 0..1) > .5, fire and particles meet the depth plate p (a pass named depth_...) instead."""
+        if p not in s._p:s._p[p]=cv2.medianBlur(np.minimum(np.nan_to_num(exr.read(f'{s.pl}/{s.name}_{p}.exr'),posinf=1e4),1e4),3)
+        s.depth=cv2.remap(np.where(mask>.5,s._p[p],s.depth0).astype('f4'),*s._map,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)
     def points(s):
         """World position of every plate pixel, for burn masks, fog and light falloff."""
         if 'pw' not in s.store:
@@ -135,13 +141,16 @@ class Ctx:
     def brightness(s, name, i):
         """Relative flame volume of sim frame i (about 1 at its fullest): drive the light plates with it."""
         q=s.meta(name)['stats'][:,0];return float(q[min(max(i,0),len(q)-1)]/max(np.percentile(q,90),1e-12))
-    def fire(s, im, name, i, gain, smoke=.4, close=False, ramp=(.115,.255,.006,.062), lit=(.55,.20,.06), amb=(.010,.013,.022), cover=0.):
-        """Add simulated fire. gain ~ 4 / (typical flame thickness). close=True smooths voxels. cover>0 hides what is behind."""
+    def fire(s, im, name, i, gain, smoke=.4, close=False, ramp=(.115,.255,.006,.062), lit=(.55,.20,.06), amb=(.010,.013,.022), cover=0., shade=0., cut=0.):
+        """Add simulated fire. gain ~ 4 / (typical flame thickness). close=True smooths voxels. cover>0 hides what is behind.
+        shade>0 darkens dense smoke, for powder and clouds lit by daylight.
+        cut removes thin haze below that density, leaving separate plumes."""
         n=len(s.meta(name)['stats']);d=np.load(f'{s.sim}/{name}_{min(max(i,0),n-1):04d}.npz');T,S=d['T'].astype('f4'),d['S'].astype('f4');org,dx=s.meta(name)['org'].astype('f8'),float(s.meta(name)['dx'])
         e=lambda m:ss(0,.14*m,np.minimum(np.arange(m),np.arange(m)[::-1])+.0).astype('f4');q=(e(S.shape[1])[:,None]*e(S.shape[2])[None])[None];S=S*q*(1-ss(.80,.98,np.arange(S.shape[0])/S.shape[0]).astype('f4'))[:,None,None]   # smoke fades before the grid ends
         if close:T,S,org,dx=fine(T,S,org,dx)
+        if cut:S=np.maximum(S-cut,0)
         o=np.zeros((s.H,s.W,3),'f4');tr=np.ones((s.H,s.W),'f4');c=s.cam
-        march(T,S,org,dx,c.pos,c.r,c.u,c.f,c.fpx,s.W,s.H,s.depth,float(i%7),float(gain),float(smoke),np.array(ramp,'f8'),np.array(lit,'f8'),np.array(amb,'f8'),o,tr)
+        march(T,S,org,dx,c.pos,c.r,c.u,c.f,c.fpx,s.W,s.H,s.depth,float(i%7),float(gain),float(smoke),np.array(ramp,'f8'),np.array(lit,'f8'),np.array(amb,'f8'),float(shade),o,tr)
         o=cv2.GaussianBlur(o,(0,0),.8);s.last_fire=o
         if cover:tr=tr*np.exp(-cover*o[...,0])
         return im*tr[...,None]+o

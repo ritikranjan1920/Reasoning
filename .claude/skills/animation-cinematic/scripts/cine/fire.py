@@ -48,6 +48,16 @@ class Grid:
         """Slowly boiling 2D noise (1, ny, nx), std 1: multiply into a source to break it into tongues."""
         i = (t*rate) % 24; a = i % 1; q = s._n[k]; return (q[int(i)]*(1-a)+q[(int(i)+1) % 24]*a)[None].astype('f4')
 
+    def blobs(s, centers, radii, amounts):
+        """Soft balls at moving points: smoke, dust or powder trailing from many falling pieces. Cheap: only touches nearby cells."""
+        o = np.zeros(s.n, 'f4')
+        for c, r, a in zip(centers, radii, amounts):
+            if a <= .01: continue
+            r = max(r, 1.3*s.dx); i = [(int((c[k]-r*1.6-s.org[k])/s.dx), int((c[k]+r*1.6-s.org[k])/s.dx)+2) for k in range(3)]; i = [(max(l, 0), min(h, m)) for (l, h), m in zip(i, s.n[::-1])]
+            if any(h <= l for l, h in i): continue
+            q = ((s.x[i[0][0]:i[0][1]]-c[0])**2)[None, None]+((s.y[i[1][0]:i[1][1]]-c[1])**2)[None, :, None]+((s.z[i[2][0]:i[2][1]]-c[2])**2)[:, None, None]
+            v = o[i[2][0]:i[2][1], i[1][0]:i[1][1], i[0][0]:i[0][1]]; np.maximum(v, a*np.exp(-q/(r*r)*1.6), out=v)
+        return o
     def skin(s, logs, cells=1.6):
         """Thin shell on capsules (p, q, r), fading toward q: makes logs burn along their length."""
         P = np.stack([s.X, s.Y, s.Z], -1); o = np.zeros(s.n, 'f4')
@@ -74,7 +84,7 @@ def simulate(fire, name, out, fps, scale=1., frames=None, log=print):
     for f in range(-fire.prerun, F):
         for s in range(fire.substeps):
             t = (f+s/fire.substeps)/fps; T = np.maximum(T, np.asarray(fire.source(t, g), 'f4')); w += dt*fire.buoy*T
-            if fire.smoke_source is not None: S = np.maximum(S, np.asarray(fire.smoke_source(t, g), 'f4')); w += dt*fire.buoy*.35*np.minimum(S, 1)
+            if fire.smoke_source is not None: S = np.maximum(S, np.asarray(fire.smoke_source(t, g), 'f4')); w += dt*fire.buoy*fire.lift*np.minimum(S, 1)
             if fire.updraft: sp, r, z0 = fire.updraft; w += np.maximum(sp-w, 0)*(dt*9)*(g.R < r)*(g.Z > z0)
             if fire.force is not None:
                 a = fire.force(t, g, T)

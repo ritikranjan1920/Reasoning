@@ -18,7 +18,7 @@ Contents: film.py, Fire, compose context, Sparks, kit geometry, kit materials, k
 
 ## Fire
 
-`Fire(n=(nz, ny, nx), dx, org=(x0, y0, z0), frames, source, burn, buoy, confine, substeps, prerun, force, smoke, smoke_source, smoke_decay, drag, updraft, logs, noise, seed)`
+`Fire(n=(nz, ny, nx), dx, org=(x0, y0, z0), frames, source, burn, buoy, confine, substeps, prerun, force, smoke, smoke_source, smoke_decay, lift, drag, updraft, logs, noise, seed)`
 
 `source(t, g)` returns heat on the grid: `g.X g.Y g.Z g.R` (distance from the z axis), `g.dx`, `g.noise(t, 0|1, rate)`. `g.skin(logs)` is a thin shell on log capsules: cache it, multiply by noise and add it to the bed so flames wrap the wood. Give edges about 2.5 cells of softness: `np.clip((radius - r) / (2.5*g.dx) + .5, 0, 1)`.
 
@@ -32,6 +32,8 @@ Starting points that worked:
 | straw, tinder | m | .0023 | 144,144,144 | 7.6 | 12 | .45 | 2 | about 30 small sources, each igniting in turn; updraft (.42, .12, .03) |
 | campfire | m | .0095 | 208,116,116 | 1.75 | 8 | .36 | 3 | bed plus skin of the logs, times noise; logs as capsules |
 
+Falling powder (metres, real time): `source` returning zeros, `smoke_source` built with `g.blobs(centers, radii, amounts)` on each falling piece, `buoy=9.8, lift=-.3, confine=.6, smoke_decay=.25, drag=.7`. For slow motion at speed k, multiply gravity by k squared.
+
 Height is about rise speed / `burn`: too tall, raise `burn`; too short, lower it. `prerun` lets the fire settle before frame 0. Memory and time grow with nz x ny x nx; stay under about 4 million cells.
 
 ## compose(c, f)
@@ -44,15 +46,18 @@ Start with `c.begin(f)`, finish with `return c.grade(im, exposure)`. Between the
 - `c.to_view(im, haze)` plate to this frame's camera. Do all plate work before it, all view work after it.
 - `c.haze(base, width, height, px)` heat shimmer offsets; 1.5-3 px is plenty.
 - `c.brightness(fire, i)` flame volume, about 1 at its fullest.
-- `c.fire(im, name, i, gain, smoke, close, ramp, lit, amb, cover)`: `gain` about 4 / flame thickness in units (candle 8.5, campfire 6-12, tinder 45); `close=True` for close-ups; `cover=.3` stops things showing through a bright flame; `lit` and `amb` colour the smoke by the fire and by the night.
+- `c.fire(im, name, i, gain, smoke, close, ramp, lit, amb, cover)`: `gain` about 4 / flame thickness in units (candle 8.5, campfire 6-12, tinder 45); `close=True` for close-ups; `cover=.3` stops things showing through a bright flame; `lit` and `amb` colour the smoke by the fire and by the night. For powder in daylight: `gain=0, lit=(0,0,0), amb=(1.1,1.,.92), shade=1.3, cut=.05`, `smoke` about 3-4.
+- `c.use_depth('depth_after', mask)` lets powder and sparks meet a second depth plate where the set has changed.
 - `c.glow(point, radius, colour)`; `c.t`, `c.cam`, `c.depth`, `c.XX`, `c.YY`, `c.W`, `c.H`; `c.store` dict to cache things between frames.
 - `tex(FBM, x, y)` and `tex(NOISE[0..4], x, y)`: tiling noise in pixels, about -2..2, for mist, burn edges and embers.
+
+Custom passes: list them in `EXTRA_PASSES`; `build()` sees the name and adds that light itself. Any name starting with `depth` is rendered as distances.
 
 Changing a surface over time (burning): render the light plates twice, with a second pass name such as `flame_burnt` that `build()` recognises, and blend them with a growing mask; add a thin glowing line where the mask's edge is. A pass with a custom name must place its own light in `build()`.
 
 ## Sparks
 
-`Sparks(frames, spawn, fps, rise, drag, turb, freq, floor, sub, seed, warm)`, then `im += sp.draw(f, c.cam, c.depth, gain)`. Build it once and keep it in `c.store`. `spawn(f, rng, sub)` returns positions, velocities, lifetimes (s) and radii. Radii: about .001-.002 m at a campfire. `warm=50` starts with sparks already in the air.
+`Sparks(frames, spawn, fps, rise, drag, turb, freq, floor, sub, seed, warm)`, then `im += sp.draw(f, c.cam, c.depth, gain, color)` (`color` for snow, dust or rain; embers without it). Build it once and keep it in `c.store`. `spawn(f, rng, sub)` returns positions, velocities, lifetimes (s) and radii. Radii: about .001-.002 m at a campfire. `warm=50` starts with sparks already in the air.
 
 ## kit (set.py)
 

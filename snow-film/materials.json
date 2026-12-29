@@ -1,0 +1,54 @@
+{
+ "_source": "https://physicallybased.info (CC0, Anton Palmqvist), API read 2026-12-29. Entries marked 'own' are not in that database.",
+ "snow": {
+  "color": [
+   0.85,
+   0.85,
+   0.85
+  ],
+  "roughness": 0.5,
+  "ior": 1.3098,
+  "scatter": [
+   0.2,
+   0.2,
+   1
+  ],
+  "density": 100,
+  "scale": 0.0022,
+  "_scale": "own: metres per unit of scatter; the site gives no unit, only the 0.2 : 0.2 : 1 ratio is used"
+ },
+ "ice": {
+  "ior": 1.3098,
+  "abbe": 64.87
+ },
+ "sun": {
+  "color": [
+   1.0,
+   0.877,
+   0.822
+  ],
+  "angle": 0.5332,
+  "low": [
+   1.0,
+   0.8,
+   0.55
+  ],
+  "_low": "own: extra reddening of a sun about 15 degrees up"
+ },
+ "sky": {
+  "color": [
+   0.609,
+   0.695,
+   1.0
+  ]
+ },
+ "bark": {
+  "color": [
+   0.12,
+   0.08,
+   0.05
+  ],
+  "roughness": 0.9,
+  "_": "own"
+ }
+}

@@ -16,6 +16,9 @@ Each of these cost at least one round on a real film.
 | Flame dies for no reason | Grid-scale ripple, or a helper variable overwriting a mask | The engine filters ripple; check your own names |
 | Beads in fast smoke | Gust moves farther than the source per substep | Weaker gust, start smoke after it, more substeps |
 | Wind never stops | No drag in the box | `drag=2..4` |
+| Falling powder is a flat fog bank | Emitted as one band | Emit from each falling piece with `g.blobs`, use `cut` and `shade` |
+| Powder stops in a straight line | It reached the side of the grid | Wider grid, weaker wind: a steady force keeps accelerating |
+| Outlines of things that are gone show in the powder | Old depth plate | `c.use_depth` with a depth plate of the changed set |
 | Hard foot under a flame | Source is a cut cylinder | Hide it behind geometry or thin the heat near its base |
 
 ## Light and picture
@@ -29,6 +32,9 @@ Each of these cost at least one round on a real film.
 | Sparks like drawn dashes | Too thick and long | Radius down, half-frame shutter (built in), fewer |
 | Glow on things that should not burn | Burn mask by distance only | Limit it to the object's own region |
 | Dark patches on wax or skin | Separate meshes break the inner glow | Make it one mesh |
+| Snow on branches looks like felt or tents | Pads too thin, too smooth, too regular | Lumpy, uneven piles with bare gaps, blunt edges, branches at irregular heights |
+| Snow turns violet in close-up | Scattering depth too large | A few millimetres; keep the colour ratio, shrink the scale |
+| Broken snow looks like pebbles | Smooth cell walls | Warp the cells with noise, many sizes, little smoothing |
 | Embers look like cracked tiles | Regular cell pattern | Distort the pattern with noise and break it up with a second one |
 
 ## Time

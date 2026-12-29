@@ -1,6 +1,6 @@
 ---
 name: animation-cinematic
-description: Make photoreal, film-like 3D animations and short films with Blender, from an idea to a finished MP4 with sound - path-traced sets, simulated fire and smoke, moving firelight, sparks, embers, burning and charring, moonlit nights, macro close-ups, depth of field, camera moves, film grade. Use whenever the user asks for a cinematic, realistic or movie-quality animation, a Blender animation or render, a short film, trailer shot, title shot or product shot, or a scene with fire, flames, candles, matches, torches, campfires, embers, smoke, forests or night scenes, even if they only say "make an animation of ..." and want it to look real. Also use to change, re-render or extend a film made with it. Not for flat motion graphics, UI, charts, SVG, CSS or browser animations that must run live; use animation-rendering for those.
+description: Make photoreal, film-like 3D animations and short films with Blender, from an idea to a finished MP4 with sound - path-traced sets, simulated fire, smoke and snow powder, moving firelight, sparks, embers, burning and charring, moonlit nights, macro close-ups, depth of field, camera moves, film grade. Use whenever the user asks for a cinematic, realistic or movie-quality animation, a Blender animation or render, a short film, trailer shot, title shot or product shot, or a scene with fire, flames, candles, matches, torches, campfires, embers, smoke, mist, falling snow, powder, forests, winter or night scenes, even if they only say "make an animation of ..." and want it to look real. Also use to change, re-render or extend a film made with it. Not for flat motion graphics, UI, charts, SVG, CSS or browser animations that must run live; use animation-rendering for those.
 ---
 
 # Animation Cinematic
@@ -65,7 +65,8 @@ If the `animation-rendering` skill is available and the user wants a written aud
 | The thing that moves | Use |
 |---|---|
 | Fire, smoke, sparks, light, burn, camera drift | Plates: one render per light, everything else in `compose` |
-| A solid object (a match being struck, a door) | `Shot(animated=True)` and `render.py ... frames`; read them in `compose` |
+| Falling powder, mist, dust | Plates plus a simulation with negative `lift`; render a second set of plates (`sun_after`, `depth_after`) if the fall uncovers something |
+| A solid object (a match being struck, a door, breaking snow) | `Shot(animated=True)` and `render.py ... frames`; read them in `compose` |
 | An object that arrives and then stays still | Animated frames for the arrival, then plates; cross-fade over 6 frames, with the **same camera and light positions** |
 
 Real frames cost 10-60 s each, plates a few minutes per shot. Keep animated spans short.
@@ -75,10 +76,12 @@ Real frames cost 10-60 s each, plates a few minutes per shot. Keep animated span
 - One motivated light source against a dim cool one. Fire is warm (1, .42, .13), night is blue. Let most of the frame be dark.
 - Light must react: drive the plates with `c.brightness(fire, f)` and `flick()`, each light with its own seed, so shadows shift.
 - Depth: something soft in front or behind, focus on the subject, mist or falloff on far things.
+- Daylight: put a low sun behind the subject, sky light at about half its strength, haze that grows with distance, and light shafts.
+- For real materials, take colour, roughness and IOR from https://physicallybased.info (CC0; the data is at https://api.physicallybased.info/materials and /lightsources) and keep them in a `materials.json` with their source.
 - Small slow camera moves. A drift of a few per cent is enough.
 - Sparks finer and fewer than feels right; bloom gentle; `grade()` once, last.
 - Anticipation and aftermath: a shiver before the gust, smoke after the flame.
 
 ## Limits to tell the user
 
-Fire, smoke and still sets are strong. Water, cloth, hair, characters and crowds are not covered by this engine and would be new work in Blender. A 6 s shot takes roughly 15-30 minutes on 4 CPU cores and a 20 s film a few hours; a GPU helps only the Blender part.
+Fire, smoke, mist, falling snow and powder, and still sets are strong. Water, cloth, hair, characters and crowds are not covered by this engine and would be new work in Blender. A 6 s shot takes roughly 15-30 minutes on 4 CPU cores and a 20 s film a few hours; a GPU helps only the Blender part.
