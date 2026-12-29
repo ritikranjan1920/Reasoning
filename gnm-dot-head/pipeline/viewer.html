@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GNM dot head</title>
+<meta name="claude:search" content="An interactive 3D portrait of a cyborg head made of tiny coloured dots, on a dark teal ground. Drag to turn it, scroll or pinch to zoom, change its expression, dot size and dot count, and take the glasses and earbud off. Also a point cloud head or particle bust viewer built on the GNM head model.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap');
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#1d2a2d;color:#f1e6dc;font:500 16px/1.4 'Chakra Petch',system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,#41565a 0,#2b3b3f 38%,#1a2528 78%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+h1{position:fixed;left:20px;top:16px;margin:0;font-size:22px;line-height:1.1;font-weight:600;pointer-events:none}
+h1 span{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#c3cfce}
+form{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(1080px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;padding:10px 14px;background:#142023e6;border-radius:12px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 13px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+button:hover{background:#2c3e42}
+button[aria-pressed=true]{background:#d08a55;color:#1b120b}
+:focus-visible{outline:2px solid #e9b44c;outline-offset:2px}
+label{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+input[type=range]{width:120px;height:44px;accent-color:#d08a55}
+#msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
+@media(max-width:600px){form{gap:2px 14px;padding:8px}button{padding:0 9px;font-size:14px}input[type=range]{width:88px}label{font-size:14px;gap:6px}}
+</style></head><body>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="3D head made of dots. Drag or use the arrow keys to turn it, plus and minus to zoom."></canvas></div>
+<h1>GNM dot head<span id="count"></span></h1>
+<form id="ui">
+<fieldset id="expr" aria-label="Expression"></fieldset>
+<label>Dot size <input id="size" type="range" min="0.5" max="2.2" step="0.05" value="1"></label>
+<label>Dots <input id="dens" type="range" min="0.05" max="1" step="0.01" value="1"></label>
+<fieldset aria-label="View"><button type="button" id="gear" aria-pressed="true">Glasses + earbud</button><button type="button" id="spin" aria-pressed="true">Turn</button></fieldset>
+</form>
+<div id="msg" hidden></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const $=i=>document.getElementById(i), d=JSON.parse($('data').textContent);
+const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer, i16=s=>new Int16Array(raw(s)), u16=s=>new Uint16Array(raw(s)), u8=s=>new Uint8Array(raw(s));
+const cv=$('c'), gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});
+if(!gl){$('msg').hidden=false;$('msg').textContent='This view needs WebGL 2, which this browser has turned off.'}
+else{
+// Dots are stored as GNM triangle id + barycentric weights; expressions move the mesh, and the dots follow it.
+const base=Float32Array.from(i16(d.V),v=>v/32767*d.sc), morph=i16(d.M), T=u16(d.T), O=u8(d.O), I=u16(d.I), B=u8(d.B), D=i16(d.D), n=d.n, nv=d.nv;
+const V=new Float32Array(base), N=new Float32Array(nv*3), P=new Float32Array(n*3), Q=new Int8Array(n*4);
+const occ=[]; O.forEach((o,t)=>{if(o)occ.push(T[3*t],T[3*t+1],T[3*t+2])});
+function pose(w){
+  V.set(base);
+  w.forEach((a,k)=>{if(Math.abs(a)>1e-3){const o=k*nv*3,s=a*d.ms/32767;for(let i=0;i<nv*3;i++)V[i]+=morph[o+i]*s}});
+  N.fill(0);
+  for(let t=0;t<T.length;t+=3){const a=T[t]*3,b=T[t+1]*3,c=T[t+2]*3,ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+    N[a]+=x;N[a+1]+=y;N[a+2]+=z;N[b]+=x;N[b+1]+=y;N[b+2]+=z;N[c]+=x;N[c+1]+=y;N[c+2]+=z}
+  for(let i=0;i<nv*3;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}
+  for(let i=0;i<n;i++){const t=I[i]*3,a=T[t]*3,b=T[t+1]*3,c=T[t+2]*3,v=B[2*i]/255,w2=B[2*i+1]/255,u=1-v-w2,h=D[i]*1e-5;
+    const nx=N[a]*u+N[b]*v+N[c]*w2,ny=N[a+1]*u+N[b+1]*v+N[c+1]*w2,nz=N[a+2]*u+N[b+2]*v+N[c+2]*w2;
+    P[3*i]=V[a]*u+V[b]*v+V[c]*w2-nx*h;P[3*i+1]=V[a+1]*u+V[b+1]*v+V[c+1]*w2-ny*h;P[3*i+2]=V[a+2]*u+V[b+2]*v+V[c+2]*w2-nz*h;
+    Q[4*i]=nx*126;Q[4*i+1]=ny*126;Q[4*i+2]=nz*126}
+}
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(h);gl.attachShader(p,h)}
+  ['p','q','k','g'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'link');const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
+const cam='uniform mat3 R;uniform vec4 C;uniform vec2 S;vec4 pr(vec3 e,float b){float z=C.w-e.z;return vec4(e.x*S.x,e.y*S.y,((z-b)-.05)/(3.-.05)*2.*z-z,z);}';
+const solid=prog(cam+'in vec3 p;void main(){vec3 e=R*(p-C.xyz);gl_Position=pr(e,-.0013);}','void main(){}');
+const dots=prog(cam+`in vec3 p;in vec4 q;in vec3 k;in float g;uniform float sz,px,lens;out vec3 c;out float a;out float r;
+void main(){vec3 e=R*(p-C.xyz),m=normalize(R*q.xyz),v=normalize(vec3(0,0,C.w)-e);float f=dot(m,v);bool ln=g==3.;
+gl_Position=pr(e,g>0.?.003:.0);r=max(1.,sz*(g>0.&&!ln?.9:1.)*px/(C.w-e.z));if(f<.02&&!ln)gl_Position=vec4(2,2,2,1);
+gl_PointSize=r+1.;c=k*(.86+.2*clamp(dot(m,normalize(vec3(-.35,.55,.75))),0.,1.));a=ln?.5:smoothstep(.02,.16,f);}`,
+'in vec3 c;in float a;in float r;out vec4 o;void main(){float x=length(gl_PointCoord-.5)*(r+1.),w=a*clamp(r*.5-x+.5,0.,1.);if(w<.12)discard;o=vec4(c*w,w);}');
+const buf=(t,a,u)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,a,u||gl.STATIC_DRAW);return b}, A=gl.ARRAY_BUFFER;
+const at=(l,s,t,nm,st=0)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,t,nm,st,0)};
+const va1=gl.createVertexArray();gl.bindVertexArray(va1);const bV=buf(A,V,gl.DYNAMIC_DRAW);at(0,3,gl.FLOAT,false);buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(occ));
+const va2=gl.createVertexArray();gl.bindVertexArray(va2);const bP=buf(A,P,gl.DYNAMIC_DRAW);at(0,3,gl.FLOAT,false);const bQ=buf(A,Q,gl.DYNAMIC_DRAW);at(1,4,gl.BYTE,true);buf(A,u8(d.C));at(2,3,gl.UNSIGNED_BYTE,true);
+const va3=gl.createVertexArray();gl.bindVertexArray(va3);buf(A,Float32Array.from(i16(d.PX),v=>v/32767*d.sc));at(0,3,gl.FLOAT,false);
+{const s=new Int8Array(raw(d.PN)),q=new Int8Array(d.m*4);for(let i=0;i<d.m;i++)for(let k=0;k<3;k++)q[4*i+k]=s[3*i+k];buf(A,q);at(1,4,gl.BYTE,true)}
+buf(A,u8(d.PC));at(2,3,gl.UNSIGNED_BYTE,true);buf(A,Float32Array.from(u8(d.PK)));at(3,1,gl.FLOAT,false);gl.bindVertexArray(null);
+const W=d.names.map(()=>0);let goal=d.names.map(()=>0),yaw=.5,pit=.04,dist=.67,drift=0,gear=true,dirty=true;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let spin=!still;$('spin').setAttribute('aria-pressed',spin);
+const upload=()=>{pose(W);gl.bindBuffer(A,bV);gl.bufferSubData(A,0,V);gl.bindBuffer(A,bP);gl.bufferSubData(A,0,P);gl.bindBuffer(A,bQ);gl.bufferSubData(A,0,Q)};upload();
+const names=['Neutral',...d.names];
+$('expr').innerHTML=names.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${!i}">${x}</button>`).join('');
+$('expr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;goal=d.names.map((_,k)=>+(k===i-1));for(const x of $('expr').children)x.setAttribute('aria-pressed',x===b)};
+const tog=(id,f)=>$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);f(v);dirty=true};
+tog('gear',v=>gear=v);tog('spin',v=>spin=v);
+const count=()=>{$('count').textContent=(Math.round(n*$('dens').value)+(gear?d.m:0)).toLocaleString('en')+' dots';dirty=true};
+$('dens').oninput=count;$('size').oninput=()=>dirty=true;$('gear').addEventListener('click',count);count();$('ui').onsubmit=e=>e.preventDefault();
+const pts=new Map();let gap=0,held=0;
+const zoom=f=>{dist=Math.min(1.8,Math.max(.32,dist*f));dirty=true};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;if(pts.size===1){yaw+=(e.clientX-o[0])*.007;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-o[1])*.006))}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g}held=performance.now();dirty=true};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+cv.onkeydown=e=>{const k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];if(k){yaw+=k[0];pit=Math.max(-1.2,Math.min(1.2,pit+k[1]));held=performance.now();dirty=true;e.preventDefault()}else if('+='.includes(e.key))zoom(.92);else if(e.key==='-')zoom(1.08)};
+const ro=new ResizeObserver(()=>dirty=true);ro.observe(cv);
+let last=performance.now();
+function draw(){
+  const r=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),R=[cy,sp*sy,-cp*sy,0,cp,sp,sy,-sp*cy,cp*cy],bar=$('ui').offsetHeight*r+14*r;
+  const f=Math.min(2.35,2.35*w/(h*.72)),S=[f*h/w,f],cyo=-.018-(bar/h)*dist/f*.62;
+  const set=o=>{gl.useProgram(o.p);gl.uniformMatrix3fv(o.u.R,false,R);gl.uniform4f(o.u.C,0,cyo,0,dist);gl.uniform2f(o.u.S,...S)};
+  set(solid);gl.colorMask(false,false,false,false);gl.disable(gl.BLEND);gl.bindVertexArray(va1);gl.drawElements(gl.TRIANGLES,occ.length,gl.UNSIGNED_SHORT,0);gl.colorMask(true,true,true,true);
+  set(dots);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(dots.u.sz,.00095*$('size').value);gl.uniform1f(dots.u.px,f*h*.5);
+  gl.bindVertexArray(va2);gl.vertexAttrib1f(3,0);gl.drawArrays(gl.POINTS,0,Math.round(n*$('dens').value));
+  if(gear){gl.bindVertexArray(va3);gl.drawArrays(gl.POINTS,0,d.m)}
+}
+function tick(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;let mv=false;
+  W.forEach((x,k)=>{const g=goal[k]-x;if(Math.abs(g)>.002){W[k]=still?goal[k]:x+g*(1-Math.exp(-dt*9));mv=true}else if(x!==goal[k]){W[k]=goal[k];mv=true}});
+  if(mv){upload();dirty=true}
+  if(spin&&!pts.size&&t-held>1200){yaw+=dt*.28;dirty=true}
+  if(dirty){dirty=false;draw()}requestAnimationFrame(tick)}
+
+draw();requestAnimationFrame(tick);
+}}
+</script></body></html>
