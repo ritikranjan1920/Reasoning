@@ -108,7 +108,8 @@ def compose(c, f):
         if 'cr' not in st: st['cr'] = Sparks(108, crumbs, FPS, rise=-9.81 * SLOW ** 2, drag=fall_drag(.004, SLOW), turb=.05, freq=9., seed=5); st['ice'] = Sparks(108, crystals(8, 2.2, ([-.4, -.5, -.6], [1.6, 1.2, .7]), (.0003, .0008)), FPS, rise=-.02, drag=.3, turb=.05, freq=6., seed=9, warm=60)
         im = c.real(); im = c.fire(im, 'bough', f, 0., smoke=4.2, close=True, shade=1.2, cut=.10, **LIGHT)
         im += st['cr'].draw(f, c.cam, None, .8, (1.0, .90, .80)) + st['ice'].draw(f, c.cam, None, 1.6, (1.4, 1.1, .8))
-        return c.grade(im, .95, bloom=1.3)
+        im[..., 1] = np.maximum(im[..., 1], .5 * (im[..., 0] + np.minimum(im[..., 0] * 1.12, im[..., 2])) * .97)            # takes the violet out of shaded snow
+        return c.grade(im, 1.22, bloom=1.3)
     if 'ice' not in st: st['ice'] = Sparks(c.shot.frames, crystals(4, 9., ([-7, -7, .2], [7, 6, 7]), (.0010, .0028)), FPS, rise=-.02, drag=.3, turb=.12, freq=1.5, seed=3, warm=70)
     im = forest(c, f)
     if c.name == 'C':
