@@ -71,7 +71,7 @@ def crumbs(f, r, sub):
     """Small lumps and grains that come off with the slab."""
     x = r.uniform(.03, 1.12, 20); x = x[np.abs(release(x) + 3 - f) < 5]; x = x[:max(1, int(len(x) * .8))] if len(x) else x; n = len(x)
     pre = r.poisson(.55 / sub) if 16 < f < REL else 0; x = np.concatenate([x, r.uniform(.3, 1.1, pre)]); n = len(x)
-    return np.stack([x, r.normal(0, .10, n), r.uniform(-.06, .02, n)], 1), np.stack([r.normal(.02, .07, n), r.normal(0, .08, n), r.normal(-.05, .10, n)], 1), r.uniform(1.2, 2.6, n), .0004 + .0020 * r.random(n) ** 3
+    return np.stack([x, r.normal(0, .10, n), r.uniform(-.06, .02, n)], 1), np.stack([r.normal(.02, .07, n), r.normal(0, .08, n), r.normal(-.05, .10, n)], 1), r.uniform(1.2, 2.6, n), .00025 + .0010 * r.random(n) ** 3
 def lumps(f, r, sub):
     """Clods and grains thrown off by the loads while they fall."""
     p, s_ = loads(f); on = np.where((s_ > 0) & (s_ < .5) & (p[:, 2] > .2))[0]; n = r.poisson(len(on) * 1.1 / sub); i = r.choice(on, n) if n else np.zeros(0, int)
@@ -81,7 +81,7 @@ def daylight(c, im, sky_mask, depth):
     """Sky, haze between the trees and light shafts from the sun, in plate space."""
     SUN = SUNS[c.name]; cam = c.cam0; yy, xx = np.mgrid[0:cam.h, 0:cam.w].astype('f4'); sx, sy, _ = cam.project(cam.pos + SUN * 1000); r = np.hypot(xx - sx, yy - sy) / cam.w; up = np.clip((cam.h * .75 - yy) / cam.h, 0, 1)
     sky = (np.array([.26, .36, .56], 'f4') * (1 - .60 * up)[..., None] + np.array([1.25, .79, .42], 'f4') * np.exp(-r * 4.6)[..., None] + np.array([9., 6.6, 4.], 'f4') * np.exp(-(r / .020) ** 2)[..., None])
-    m = sky_mask[..., None]; d = np.minimum(depth, 120); fog = 1 - np.exp(-np.clip(d - 13, 0, 200) / 42); fc = np.array([.17, .24, .37], 'f4') + np.array([.90, .60, .36], 'f4') * np.exp(-r * 3.6)[..., None]
+    m = sky_mask[..., None]; d = np.minimum(depth, 120); fog = 1 - np.exp(-np.clip(d - 13, 0, 200) / 42); fog = cv2.GaussianBlur(fog, (0, 0), 1.1); fc = np.array([.17, .24, .37], 'f4') + np.array([.90, .60, .36], 'f4') * np.exp(-r * 3.6)[..., None]
     im = im * (1 - .82 * fog[..., None]) + fc * fog[..., None] * .62; im = im * (1 - m) + sky * m
     q = cv2.resize(sky * m, (cam.w // 4, cam.h // 4), interpolation=cv2.INTER_AREA); o = q.copy(); n = 40; mx, my = np.meshgrid(np.arange(cam.w // 4, dtype='f4'), np.arange(cam.h // 4, dtype='f4')); a = np.zeros_like(q)
     for i in range(n):                                              # shafts: smear the visible sky away from the sun
@@ -102,16 +102,19 @@ def forest(c, f):
     im = im + (st['glint'] * np.clip(np.sin(st['ph'] * 9 + f * .16), 0, 1) ** 3)[..., None] * st['tint'] * sun * SUNC * 14
     return c.to_view(daylight(c, im, sk, dep))
 LIGHT = dict(amb=(1.12, 1.00, .92), lit=(0., 0., 0.))
+def neutral(im, k=1.12, m=.97):
+    """Takes the violet out of shaded snow: green never far below red and blue."""
+    im[..., 1] = np.maximum(im[..., 1], .5 * (im[..., 0] + np.minimum(im[..., 0] * k, im[..., 2])) * m); return im
 def compose(c, f):
     c.begin(f); st = c.store
     if c.name == 'B':
         if 'cr' not in st: st['cr'] = Sparks(108, crumbs, FPS, rise=-9.81 * SLOW ** 2, drag=fall_drag(.004, SLOW), turb=.05, freq=9., seed=5); st['ice'] = Sparks(108, crystals(8, 2.2, ([-.4, -.5, -.6], [1.6, 1.2, .7]), (.0003, .0008)), FPS, rise=-.02, drag=.3, turb=.05, freq=6., seed=9, warm=60)
         im = c.real(); im = c.fire(im, 'bough', f, 0., smoke=4.2, close=True, shade=1.2, cut=.10, **LIGHT)
-        im += st['cr'].draw(f, c.cam, None, .8, (1.0, .90, .80)) + st['ice'].draw(f, c.cam, None, 1.6, (1.4, 1.1, .8))
-        im[..., 1] = np.maximum(im[..., 1], .5 * (im[..., 0] + np.minimum(im[..., 0] * 1.12, im[..., 2])) * .97)            # takes the violet out of shaded snow
+        g = st['cr'].draw(f, c.cam, None, 1.1, (1.0, .92, .84)); im += .45 * g + .75 * cv2.GaussianBlur(g, (0, 0), 1.7) + st['ice'].draw(f, c.cam, None, 1.6, (1.4, 1.1, .8))
+        im = neutral(im, 1.25, 1.)
         return c.grade(im, 1.22, bloom=1.3)
     if 'ice' not in st: st['ice'] = Sparks(c.shot.frames, crystals(4, 9., ([-7, -7, .2], [7, 6, 7]), (.0010, .0028)), FPS, rise=-.02, drag=.3, turb=.12, freq=1.5, seed=3, warm=70)
-    im = forest(c, f)
+    im = neutral(forest(c, f))
     if c.name == 'C':
         if 'lu' not in st: st['lu'] = Sparks(126, lumps, FPS, rise=-9.81, drag=fall_drag(.016), turb=.6, freq=2., floor=.05, seed=8)
         im = c.fire(im, 'cascade', f, 0., smoke=3.4, shade=1.3, cut=.045, **LIGHT) + st['lu'].draw(f, c.cam, c.depth, .8, (1.05, .90, .75))
