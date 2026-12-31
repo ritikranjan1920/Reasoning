@@ -46,7 +46,6 @@ header .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:
 .done::after{content:"Achieved";position:absolute;top:14px;right:14px;background:#fff;color:var(--navy);font:800 16px Gabarito,sans-serif;padding:7px 13px;border-radius:20px}
 .add{background:var(--bg);color:var(--ink);align-items:center;justify-content:center;gap:12px;font:800 21px Gabarito,sans-serif}
 .add svg{width:64px;height:64px}
-.note{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;padding:10px max(5vw,16px);background:var(--head);font-size:15px}
 @media(hover:hover){.tile .art svg,.tile .art img{transition:transform .35s}.tile:hover .art>*{transform:scale(1.05)}}
 
 .next{background:var(--navy);color:#fff}.next .sub{color:#c9c6ee}
@@ -115,7 +114,6 @@ dialog .bod{padding:20px 24px 24px;display:grid;gap:18px}
 <div class="pace" id="pace"></div></div></header>
 <main>
 <div id="board"></div>
-<div class="note" id="note" hidden><span>These are starter goals. Open any tile to change it into yours.</span><button class="quiet" data-a="blank">Start with an empty board</button></div>
 <div class="band next"><div class="in"><h2>Do these next</h2><p class="sub">One small step for each focus goal. Tick it and the next one appears.</p><ul id="next"></ul></div></div>
 <div class="band"><div class="in"><div class="top"><div><h2>Habits this week</h2><p class="sub">The small repeats that carry the big goals. Missed a day? Just don't miss two in a row.</p></div>
 <div class="wk"><button data-a="wk" data-n="-1" id="wkp" aria-label="Previous week">‹</button><span id="wkl"></span><button data-a="wk" data-n="1" id="wkn" aria-label="Next week">›</button></div></div>
@@ -193,7 +191,6 @@ function render(){
  const now=today(),yr=Math.max(0,Math.min(1,(now-new Date(2027,0,1))/(new Date(2028,0,1)-new Date(2027,0,1)))),pc=tot?dn/tot:0,P=x=>Math.round(x*100)+'%';
  $('pace').innerHTML=[['Steps done',pc,P(pc)],['Year gone',yr,P(yr)]].map(([l,w,v])=>`<div><span>${l}</span><i><b style="width:${w*100}%"></b></i><span>${v}</span></div>`).join('');
  $('board').innerHTML=G.map(([id,g])=>`<button class="tile${g.focus?' wide':''}${full(g)?' done':''}" id="t-${esc(id)}" data-a="open" data-id="${esc(id)}" ${col(g)}><span class="art">${art(g)}</span><span class="txt"><small>${esc(area(g).n)} · by ${MON[(g.due||12)-1]}</small><h3>${esc(g.title||'Untitled goal')}</h3><span class="dots" aria-hidden="true">${steps(g).map(s=>`<i class="${s.d?'on':''}"></i>`).join('')}</span><em>${steps(g).length?nd(g)+' of '+steps(g).length+' steps':'Add a first step'}</em></span></button>`).join('')+`<button class="tile add" id="addg" data-a="new"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e4215c"/><path d="M32 18V46M18 32H46" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>Add a goal</button>`;
- $('note').hidden=!G.some(([id])=>!rows[id]);
  const F=G.filter(([,g])=>g.focus);
  $('next').innerHTML=F.map(([id,g])=>{const s=steps(g).find(s=>!s.d);return s?`<li><button class="tick" id="n-${esc(id)}" data-a="step" data-id="${esc(id)}" data-s="${esc(s.id)}" aria-pressed="false" aria-label="Mark done: ${esc(s.t)}">${CK}</button><div><strong>${esc(s.t)}</strong><small>${esc(g.title)}</small></div><button class="line ai" data-a="small" data-id="${esc(id)}">Make it smaller</button></li>`:`<li><span></span><div><strong>${steps(g).length?'All steps done. Celebrate this one.':'Add a first step'}</strong><small>${esc(g.title)}</small></div><button class="line" data-a="open" data-id="${esc(id)}">Open goal</button></li>`}).join('')||'<li><span></span><div><strong>Choose up to three focus goals</strong><small>Open a goal and turn on “Focus on this now”.</small></div></li>';
  const D=weekDays(),tk=key(now),a=D[0],z=D[6];
@@ -227,7 +224,6 @@ const about=g=>`Goal: ${g.title}\nWhy it matters: ${g.why||'not said'}\nArea: ${
 const act={
  open:b=>sheet(b.dataset.id),close:()=>$('dlg').close(),habit:b=>sheet(b.dataset.id),
  new(){const id='g-'+uid(),used=new Set(list('g-').map(i=>get(i).area)),ar=Object.keys(A).find(k=>!used.has(k))||'create';if(save(id,{area:ar,title:'',why:'',due:12,steps:[],at:Date.now()})){sheet(id);$('e-title').focus()}},
- blank(){const ids=Object.keys(START).filter(k=>k[0]==='g'&&!rows[k]);if(!ready)return save();ids.forEach(k=>save(k,{gone:true},true));render();toast('Starter goals removed.',()=>{ids.forEach(k=>save(k,null,true));render()})},
  step(b){const id=b.dataset.id,g=copy(id),s=g.steps.find(s=>s.id===b.dataset.s);if(!s)return;s.d=s.d?'':key(today());change(id,g,s.d?(full(g)?'Goal achieved: '+g.title:'Done. One step closer.'):'');if(s.d&&full(g)&&rows[id]===g){sheet(id);$('dlg').scrollTop=0;party()}else if($('dlg').open)refresh()},
  win(b){photoFor=b.dataset.id;photoWin=true;$('file').multiple=true;$('file').value='';$('file').click()},
  rmwin(b){const i=open,g=copy(i),w=g.wins.find(w=>w.id===b.dataset.w),was=structuredClone(rows[i]);if(!w)return;g.wins=g.wins.filter(x=>x!==w);if(!save(i,g))return;refresh();let kept=false;toast('Photo removed.',()=>{kept=true;save(i,was);if($('dlg').open)refresh()});setTimeout(()=>{if(!kept&&!Object.values(rows).some(x=>x.photo===w.p||wins(x).some(y=>y.p===w.p)))assets?.delete(w.p).catch(()=>{})},9000)},
