@@ -1,4 +1,4 @@
-# Script (about 64 seconds)
+# Script (about 68 seconds)
 
 Title: **Aadhi Raat, Lift Do Floor Ke Beech Ruk Gayi: Gate Khologe Ya Wait? #shorts**
 
@@ -19,6 +19,12 @@ Title: **Aadhi Raat, Lift Do Floor Ke Beech Ruk Gayi: Gate Khologe Ya Wait? #sho
 | 0:45 | 13 | Khanna: Yahan mera sar hota. |
 | 0:49 | 14 | Neha: Gate band karo. Ab koi haath bahar nahi nikalega. |
 | 0:53 | 15 | Mechanic: Madam, main neeche aa gaya. Pehle power band karunga, phir sabko nikalunga. / Neha: Aap neeche ho? Toh upar kaun hai? / Mechanic: Upar? Chautha floor toh chhe mahine se khaali hai. |
-| 1:03 | 16 | ???: Haath do. |
+| 1:03 | 15b (CCTV) | Mechanic: Madam, camera mein toh koi haath nahi dikha. |
+| 1:07 | 16 | ???: Haath do. |
 
 Kahani fictional, safety advice asli: stay inside, do not force the gate, call for help.
+
+## Which look, when
+- **Colour, Gol-Matol characters:** frames 01 to 09, 13, 14, 15. The normal story.
+- **Sirf Laal (ink, red marks danger):** 10, 11, 12 and 16. Only while the hand is there.
+- **CCTV:** 15b only. The camera shows Khanna reaching up, but no hand.

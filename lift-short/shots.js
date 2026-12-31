@@ -72,7 +72,7 @@ export const SHOTS = [
   const n = person(s, 'neha', { at: [0.05, 0, 0.2], yaw: -0.1, look: [0.25, 1.3, 1.8], roll: 0.07, face: { ...scared, open: 1, mouth: 'talk', brow: [0.7, -0.2], sweat: 2, iris: [0.25, -0.05], shine: 0.2 }, L: { to: [0.3, 1.17, 0.3], hand: 'hold', dir: [-0.12, 0.95, -0.1], palm: [-1, 0, 0.25] } }); phone(s, [0.27, 1.29, 0.3], [-0.08, 1, -0.04], [-1, 0, 0.35]);
   const b = new THREE.PointLight('#8fcfff', 0.3, 1.4, 1.2); b.position.set(0.21, 1.32, 0.45); s.add(b);
   return { eye: [0.16, 1.32, 1.6], look: [0.06, 1.23, 0.1], fov: 42 }; } },
-{ id: '10-haath-do', who: '???', say: 'Haath do. Main kheench leta hoon.', box: Q1, cap: 200, make(s) {
+{ id: '10-haath-do', look: 'laal', who: '???', say: 'Haath do. Main kheench leta hoon.', box: Q1, cap: 200, make(s) {
   lift(s, { hide: ['gate'], building: false, lamp: 0 }); night(s, 1.7); spot(s, [0.5, 3.0, 2.6], [0.0, 1.2, 0.1], '#7c9dff', 11, 0.6); const m = new THREE.PointLight('#8fa8ff', 1.1, 0, 1); m.position.set(0.5, 1.7, 2.4); s.add(m);
   person(s, 'dadi', { at: [-0.46, 0, -0.22], yaw: 0.4, look: [0.1, 1.85, 1.2], face: { ...scared, mouth: 'o', sweat: 2, iris: [0.2, 0.5], shine: 0.3 } });
   person(s, 'neha', { at: [-0.02, 0, -0.1], yaw: 0.1, lean: [-0.05, 0], look: [0.12, 1.85, 1.1], face: { ...scared, size: 1.12, pupil: 0.66, mouth: 'o', sweat: 3, iris: [0.05, 0.5], shine: 0.3 }, R: { to: [-0.24, 0.95, 0.26], hand: 'open', dir: [-0.2, -0.3, 0.7], palm: [-0.1, -0.4, -1] } });
@@ -81,14 +81,14 @@ export const SHOTS = [
   spot(s, [0.02, 1.0, 0.63], [0.15, 1.75, 1.3], '#ffe3a0', 3.4, 0.75, { soft: 0.5 }); const f = new THREE.PointLight('#ffd99a', 0.5, 2.2, 1); f.power = 9; f.position.set(0.0, 1.12, 1.0); s.add(f);
   stranger(s, [[0.62, 2.9, 1.85], [0.42, 2.25, 1.6], [0.17, 1.79, 1.33]], [-0.2, -0.95, -0.2], [-0.25, 0.2, -1], 'reach', 1, 1.9);
   return { eye: [0.03, 1.2, 2.95], look: [0.03, 1.46, 0], fov: 43, bloom: 0.6, vignette: 0.8, sat: 1.15 }; } },
-{ id: '11-dabba-pakdo', who: 'Khanna', say: 'Dekha? Koi aa gaya! Pehle mera dabba pakdo.', box: Q1, cap: 130, make(s) {
+{ id: '11-dabba-pakdo', look: 'laal', who: 'Khanna', say: 'Dekha? Koi aa gaya! Pehle mera dabba pakdo.', box: Q1, cap: 130, make(s) {
   lift(s, { open: 0.95, lamp: 0 }); night(s, 1.1); spot(s, [-0.9, 3.6, 3.4], [0.1, 1.4, 0.9], '#7c9dff', 15, 0.75);
   person(s, 'khanna', { at: [-0.02, 0.24, 0.5], yaw: 0.05, lean: [0.17, 0], look: [0.3, 2.05, 2.0], face: { mouth: 'grin', open: 1.05, brow: [0.5, 0.7], iris: [0.25, 0.35], shine: 0.28 }, L: { to: [0.17, 1.4, 1.1], hand: 'hold', dir: [-0.35, 0.1, 0.9], palm: [-0.9, 0, -0.2] }, R: { to: [-0.19, 1.4, 1.1], hand: 'hold', dir: [0.35, 0.1, 0.9], palm: [0.9, 0, -0.2] } }); boxOf(s, [-0.01, 1.355, 1.32], [0, 0.08, 0]);
   person(s, 'neha', { at: [-0.52, 0.08, -0.05], yaw: 0.6, lean: [0.05, 0], look: [0.0, 1.55, 1.1], face: { ...scared, mouth: 'scream', iris: [0.3, 0], sweat: 3, shine: 0.28 } });
   const w = new THREE.PointLight('#ffd08a', 1.5, 3, 1); w.position.set(-0.3, 1.25, 0.35); s.add(w); const w2 = new THREE.PointLight('#ffd9a0', 0.55, 1.8, 1); w2.position.set(-0.25, 1.9, 1.5); s.add(w2);
   stranger(s, [[1.0, 2.75, 3.0], [0.62, 2.2, 2.3], [0.27, 1.86, 1.74]], [-0.45, -0.6, -0.6], [0.1, -1, 0.4], 'reach', -1, 1.5);
   return { eye: [0.0, 2.15, 3.05], look: [0.02, 1.68, 0.6], fov: 43, bloom: 0.55, vignette: 0.7 }; } },
-{ id: '12-uncle-nahi', who: 'Neha', say: 'Uncle, NAHI!', box: Q1, fx: 'DHADAAM!', fxAt: [470, 600], make(s) {
+{ id: '12-uncle-nahi', look: 'laal', who: 'Neha', say: 'Uncle, NAHI!', box: Q1, fx: 'DHADAAM!', fxAt: [470, 600], make(s) {
   lift(s, { hide: ['left', 'postL', 'gate'], f4: 1.985, lamp: 0.6 }); lamp(s, 0.8, '#ffe2c0'); spot(s, [-0.8, 3.8, 3.2], [0.0, 2.0, 1.0], '#7c9dff', 14, 0.6);
   boxOf(s, [-0.62, 2.04, 0.91], [0.0, 1.45, 0.1], 0.6); for (let i = 0; i < 8; i++) laddoo(s, -0.6 + 0.12 * hash(i, 4), 1.93 - 0.05 * i - 0.1 * hash(i, 2), 0.86 - 0.075 * i, 0.034);
   person(s, 'khanna', { at: [0.0, 0, 0.42], yaw: 0.0, lean: [-0.34, 0.0], down: 0.06, look: [-0.3, 2.1, 1.1], face: { ...scared, size: 1.15, pupil: 0.55, mouth: 'scream', iris: [-0.35, 0.4], sweat: 4 }, L: { to: [0.2, 1.5, 0.72], hand: 'open', dir: [0.1, 0.8, 0.6], palm: [0, -0.3, 1] }, R: { to: [-0.32, 1.42, 0.74], hand: 'open', dir: [-0.2, 0.8, 0.6], palm: [0, -0.3, 1] } });
@@ -111,7 +111,13 @@ export const SHOTS = [
   person(s, 'neha', { at: [0.05, 0, 0.18], yaw: 0.0, lean: [-0.03, 0], look: [0.1, 2.25, 1.35], face: { ...scared, size: 1.14, pupil: 0.55, mouth: 'o', mw: 0.8, brow: [1.1, -0.6], iris: [0.05, 0.45], sweat: 4, shine: 0.25 }, L: { to: [0.3, 1.17, 0.27], hand: 'hold', dir: [-0.12, 0.95, -0.12], palm: [-1, 0, 0.25] } }); phone(s, [0.27, 1.29, 0.27], [-0.08, 1, -0.05], [-1, 0, 0.35]);
   const b = new THREE.PointLight('#8fcfff', 0.2, 1.4, 1.2); b.position.set(0.22, 1.3, 0.42); s.add(b);
   return { eye: [0.12, 2.12, 1.55], look: [0.03, 1.27, 0.08], fov: 41, roll: 0.05, vignette: 0.75 }; } },
-{ id: '16-haath-do-dobara', who: '???', say: 'Haath do...', box: Q2, make(s) {
+{ id: '15b-camera', look: 'cctv', who: 'Mechanic', say: '', box: Q2, note: { clock: '00:07:35', say: 'Camera mein...|haath kahan hai?' }, make(s) {
+  lift(s, { hide: ['gate'], building: false, lamp: 0 }); night(s, 1.7); spot(s, [0.5, 3.0, 2.6], [0.0, 1.2, 0.1], '#7c9dff', 11, 0.6); const m = new THREE.PointLight('#8fa8ff', 1.1, 0, 1); m.position.set(0.5, 1.7, 2.4); s.add(m);
+  person(s, 'dadi', { at: [-0.46, 0, -0.22], yaw: 0.4, look: [0.1, 2.2, 1.2], face: { ...scared, mouth: 'o', iris: [0.2, 0.5] } }); person(s, 'neha', { at: [-0.02, 0, -0.1], yaw: 0.28, look: [0.62, 1.45, 0.75], face: { ...scared, pupil: 0.64, mouth: 'scream', iris: [0.55, 0.05] } });
+  person(s, 'golu', { at: [-0.17, 0, 0.3], yaw: 0.35, look: [0.17, 1.8, 1.1], face: { ...scared, pupil: 0.62, mouth: 'wavy', iris: [0.1, 0.55] }, L: { to: [0, 0.8, 0.5], hand: 'grip', dir: [0.1, 0.8, 0.5], palm: [-0.6, -0.3, 0] } }); torch(s, [-0.01, 0.89, 0.55], [0.12, 0.75, 0.5]);
+  person(s, 'khanna', { at: [0.5, 0, -0.08], yaw: -0.25, look: [0.17, 2.1, 0.8], face: { open: 1.1, mouth: 'grin', mw: 0.9, brow: [0.8, 0.6], iris: [-0.2, 0.5] }, R: { to: [0.17, 1.76, 0.28], hand: 'reach', dir: [-0.05, 0.85, 0.5], palm: [0.1, -0.5, 0.9], pole: [-0.5, -0.9, 0.1] } });
+  return { eye: [-0.32, 2.42, 2.95], look: [0.06, 1.26, 0.1], fov: 53, vignette: 0.6 }; } },
+{ id: '16-haath-do-dobara', look: 'laal', who: '???', say: 'Haath do...', box: Q2, make(s) {
   lift(s, { hide: ['back'], open: 0, f4: 1.8, lamp: 0 }); night(s, 1.2); spot(s, [0.4, 4.3, 4.6], [0.0, 1.9, 1.0], '#86a6ff', 40, 0.6); const f = new THREE.PointLight('#6f8fff', 0.7, 2.5, 1); f.position.set(0, 1.45, 0.1); s.add(f);
   stranger(s, [[0.5, 2.0, 2.1], [0.3, 1.93, 1.55], [0.17, 1.865, 1.12]], [-0.1, -0.12, -1], [0, -1, 0.1], 'claw', 1, 1.7); stranger(s, [[-0.45, 2.0, 2.1], [-0.36, 1.93, 1.6], [-0.24, 1.865, 1.13]], [0.08, -0.1, -1], [0, -1, 0.1], 'claw', -1, 1.7);
   for (const x of [-0.07, 0.04]) put(s, new THREE.SphereGeometry(0.0125, 24, 16).scale(1.25, 0.8, 1), toon(LOOK.noir ? '#ff2a1a' : '#dfe9ff', { emissive: LOOK.noir ? '#ff2010' : '#dce8ff', glow: 1.5 }), { ink: 0, red: 1 }).position.set(x, 1.965, 1.612);
@@ -140,14 +146,21 @@ export function words(c, W, H, o) {
   c.font = '800 66px Poppins'; let n = 0; c.textAlign = 'left'; lines.forEach((t, i) => { let x = 540 - c.measureText(t).width / 2; for (const w of t.split(' ')) { const here = o.upto === undefined || n < o.upto; if (here) { c.lineWidth = 20; c.strokeStyle = '#120c0e'; c.strokeText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } x = 540 - c.measureText(t).width / 2; n -= t.split(' ').length; for (const w of t.split(' ')) { if (o.upto === undefined || n < o.upto) { c.fillStyle = o.upto && n === o.upto - 1 ? (LOOK.noir ? '#ff4634' : '#ffc93c') : '#fff'; c.fillText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } });
   c.restore();
 }
+/** what the security camera writes on its picture */
+export function camera(c, W, H, { clock = '00:07:34', rec = true, say = '' } = {}) {
+  const k = W / 1080; c.save(); c.scale(k, k); c.textBaseline = 'middle'; const t = (s, x, y, size, col = '#d6ffe2', a = 'left') => { c.font = `700 ${size}px Poppins`; c.textAlign = a; c.fillStyle = 'rgba(0,20,10,.85)'; c.fillText(s, x + 3, y + 3); c.fillStyle = col; c.fillText(s, x, y); };
+  t('CAM 03  •  LIFT', 70, 212, 46); t('31-12  ' + clock, 70, 274, 46); if (rec) { c.fillStyle = '#ff3c2d'; c.beginPath(); c.arc(884, 210, 16, 0, 7); c.fill(); } t('REC', 1010, 212, 46, '#d6ffe2', 'right');
+  if (say) { c.textAlign = 'center'; c.lineJoin = 'round'; say.split('|').forEach((l, i, a) => { c.font = '800 66px Poppins'; const y = H / k - 440 + i * 84; c.lineWidth = 20; c.strokeStyle = '#0a1410'; c.strokeText(l, 540, y); c.fillStyle = i === a.length - 1 ? '#ff5a45' : '#fff'; c.fillText(l, 540, y); }); } c.restore();
+}
 function speed(c, W, H, n) { c.save(); c.translate(W / 2, H * 0.46); for (let i = 0; i < 90; i++) { const a = hash(i, 5) * 6.283, r0 = W * (0.62 + 0.35 * hash(i, 6)), w = 0.006 + 0.014 * hash(i, 7); c.fillStyle = `rgba(255,255,255,${0.16 + 0.3 * hash(i, 8)})`; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a - w) * H, Math.sin(a - w) * H); c.lineTo(Math.cos(a + w) * H, Math.sin(a + w) * H); c.fill(); } c.restore(); }
 
 export function start(canvas, W, H, SS) {
   const draw = openPicture(canvas, W, H, SS), flat = document.createElement('canvas'); flat.width = W; flat.height = H; const c = flat.getContext('2d');
+  const all = LOOK.noir;
   return (id) => {
-    const s = new THREE.Scene(), o = SHOTS.find((x) => x.id === id), v = o.make(s), cam = new THREE.PerspectiveCamera(v.fov, W / H, 0.03, 60);
-    cam.position.set(...v.eye); cam.lookAt(...v.look); cam.rotateZ(v.roll || 0); cam.updateMatrixWorld(); draw(s, cam, { ...v, style: LOOK.noir ? 3 : 0 });
-    c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H); const clean = flat.toDataURL('image/png'); if (!o.bare) words(c, W, H, o, v); const full = flat.toDataURL('image/png');
+    const s = new THREE.Scene(), o = SHOTS.find((x) => x.id === id); LOOK.noir = all || o.look === 'laal'; const v = o.make(s), cam = new THREE.PerspectiveCamera(v.fov, W / H, 0.03, 60);
+    cam.position.set(...v.eye); cam.lookAt(...v.look); cam.rotateZ(v.roll || 0); cam.updateMatrixWorld(); draw(s, cam, { ...v, style: o.look === 'cctv' ? 4 : LOOK.noir ? 3 : 0 });
+    c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H); const clean = flat.toDataURL('image/png'); if (o.note) camera(c, W, H, o.note); else if (!o.bare) words(c, W, H, o, v); const full = flat.toDataURL('image/png');
     s.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); [m.material].flat().forEach((q) => { q.map?.dispose(); q.emissiveMap?.dispose(); q.dispose(); }); } if (m.isLight) m.dispose?.(); }); return { clean, full };
   };
 }

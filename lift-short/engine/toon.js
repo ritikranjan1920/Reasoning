@@ -19,7 +19,7 @@ const ramp = (() => {
   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 })();
-export const LOOK = { noir: false, people: 0 }; // people: 0 first design, 1 to 3 other ways to draw the same cast
+export const LOOK = { noir: false, people: 3 }; // people: 0 first design, 1 to 3 other ways to draw the same cast
 export const LINE = { value: new THREE.Color(0.012, 0.006, 0.012) }; // // in the ink look red belongs to danger only: other red things turn grey
 export const RIM = { value: new THREE.Color(0, 0, 0) };
 export function toon(color, { map = null, side = THREE.FrontSide, emissive = null, glow = 1, emissiveMap = null, rim = 1, ...more } = {}) {
@@ -176,7 +176,7 @@ export function openPicture(canvas, W, H, SS = 2) {
         float g = pow(smoothstep(0.015, 0.60, l), 0.82); g = (floor(g * 6.0) + smoothstep(0.35, 0.65, fract(g * 6.0) + 0.16 * (vn(px * 0.45) - 0.5))) / 6.0; vec3 d = mix(vec3(0.035, 0.05, 0.085), vec3(0.86, 0.87, 0.82), pow(g, 1.05)); float hatch = smoothstep(0.55, 0.75, sin((px.x + px.y) * 0.62 + 2.0 * vn(px * 0.05))) * smoothstep(0.42, 0.16, l) * smoothstep(0.03, 0.08, l); d = mix(d, d * 0.45, hatch); c = mix(d, vec3(0.93, 0.13, 0.10) * (0.36 + 0.95 * c.r), red); c *= 0.95 + 0.09 * vn(px * 0.6); }
       float actor = step(1.5, texture2D(tN, vUv).a), dark = smoothstep(0.16, 0.05, lum(c));
       if (uS == 4) { vec2 q = vUv - 0.5, u = 0.5 + q * (0.80 + 0.42 * dot(q, q)); float tear = step(0.985, h(vec2(floor(px.y / 14.0), 3.0))) * 0.012; vec3 s = texture2D(t, u + vec2(tear, 0.0)).rgb; float l = 0.0; for (int i = -2; i <= 2; i++) l += lum(texture2D(t, u + vec2(float(i) * 1.6 + tear * 900.0, 0.0) * uP * uK).rgb) * 0.2;
-        l = pow(clamp(l * 1.75, 0.0, 1.0), 0.72); l += (h(floor(px / 2.0)) - 0.5) * 0.13; c = mix(vec3(0.015, 0.05, 0.035), vec3(0.74, 0.98, 0.83), l); c *= 0.80 + 0.20 * sin(px.y * 1.57); c *= smoothstep(0.80, 0.30, length(q * vec2(0.92, 0.82))); }
+        l = min(l, lum(s) * 1.25 + 0.03); l = smoothstep(0.02, 0.80, l * 1.12); l = 0.05 + 0.86 * l; l += (h(floor(px / 2.0)) - 0.5) * 0.13; c = mix(vec3(0.015, 0.05, 0.035), vec3(0.74, 0.98, 0.83), l); c *= 0.80 + 0.20 * sin(px.y * 1.57); c *= smoothstep(0.80, 0.30, length(q * vec2(0.92, 0.82))); }
       if (uS == 5) { float wob = 2.4; vec2 u = vUv + (vec2(vn(px * 0.05), vn(px * 0.05 + 40.0)) - 0.5) * wob * 2.0 * uP * uK; float e = smoothstep(0.12, 0.45, edge(u, 2.6)), l = lum(texture2D(t, u).rgb); vec3 mud = mix(vec3(0.42, 0.17, 0.10), vec3(0.55, 0.24, 0.14), vn(px * 0.012)) * (0.86 + 0.24 * vn(px * 0.35)) * (0.93 + 0.12 * vn(px * vec2(0.9, 0.05)));
         float drawn = max(e, actor * smoothstep(0.13, 0.05, l) * 0.0); vec3 g = texture2D(t, u).rgb; float hatch = smoothstep(0.25, 0.6, sin((px.x * 0.8 + px.y) * 0.42 + 2.0 * vn(px * 0.03))) , fill = actor * (smoothstep(0.50, 0.62, l) * 0.86 + smoothstep(0.24, 0.32, l) * (1.0 - smoothstep(0.50, 0.62, l)) * hatch * 0.62); float chalk = 0.72 + 0.4 * vn(px * 0.7); c = mix(mud, vec3(0.97, 0.94, 0.86), clamp(max(e * 0.95, fill) * chalk, 0.0, 1.0)); }
       if (uS == 6) { float e = smoothstep(0.10, 0.40, edge(vUv, 1.9)); vec3 glow = vec3(0.0); for (int i = 0; i < 40; i++) { float a = float(i) * 2.4, r = 2.0 + 0.62 * float(i); vec2 u = vUv + vec2(cos(a), sin(a)) * r * uP * uK; float q = edge(u, 1.9); vec3 k = texture2D(t, u + vec2(cos(a), sin(a)) * 7.0 * uP * uK).rgb; k = pow(k / max(max(k.r, max(k.g, k.b)), 0.03), vec3(2.6)); glow += q * k * exp(-r / 13.0); }
