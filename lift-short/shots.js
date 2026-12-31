@@ -1,5 +1,5 @@
 // shots.js: the 16 frames of "Aadhi Raat, Lift Do Floor Ke Beech Ruk Gayi". x to the right, y up, z out of the lift door. Metres.
-import { THREE, V, toon, openPicture, RIM, put, box, limb, hash, canvasMap } from './engine/toon.js';
+import { LOOK, THREE, V, toon, openPicture, RIM, put, box, limb, hash, canvasMap } from './engine/toon.js';
 import { person, hand, aim } from './engine/people.js';
 import { lift, sweets, laddoo, phone, torch, beam, helpline, led } from './engine/set.js';
 
@@ -110,7 +110,7 @@ export const SHOTS = [
 { id: '16-haath-do-dobara', who: '???', say: 'Haath do...', box: Q2, make(s) {
   lift(s, { hide: ['back'], open: 0, f4: 1.8, lamp: 0 }); night(s, 1.2); spot(s, [0.4, 4.3, 4.6], [0.0, 1.9, 1.0], '#86a6ff', 40, 0.6); const f = new THREE.PointLight('#6f8fff', 0.7, 2.5, 1); f.position.set(0, 1.45, 0.1); s.add(f);
   stranger(s, [[0.5, 2.0, 2.1], [0.3, 1.93, 1.55], [0.17, 1.865, 1.12]], [-0.1, -0.12, -1], [0, -1, 0.1], 'claw', 1, 1.7); stranger(s, [[-0.45, 2.0, 2.1], [-0.36, 1.93, 1.6], [-0.24, 1.865, 1.13]], [0.08, -0.1, -1], [0, -1, 0.1], 'claw', -1, 1.7);
-  for (const x of [-0.07, 0.04]) put(s, new THREE.SphereGeometry(0.0125, 24, 16).scale(1.25, 0.8, 1), toon('#dfe9ff', { emissive: '#dce8ff', glow: 1.5 }), { line: false }).position.set(x, 1.965, 1.612);
+  for (const x of [-0.07, 0.04]) put(s, new THREE.SphereGeometry(0.0125, 24, 16).scale(1.25, 0.8, 1), toon(LOOK.noir ? '#ff2a1a' : '#dfe9ff', { emissive: LOOK.noir ? '#ff2010' : '#dce8ff', glow: 1.5 }), { ink: 0, red: 1 }).position.set(x, 1.965, 1.612);
   put(s, new THREE.SphereGeometry(0.17, 40, 30).scale(0.9, 1.1, 0.8).translate(-0.015, 1.95, 1.75), toon('#0b0c15', { rim: 0.9 }), { ink: 0.25 });
   person(s, 'neha', { at: [0.3, 0, -0.35], yaw: 0.1, look: [0, 2.0, 1.2], face: { ...scared } }); person(s, 'golu', { at: [-0.3, 0, -0.12], yaw: 0.1, look: [0, 2.0, 1.2], face: { ...scared } });
   return { eye: [0.0, 1.32, -1.35], look: [0.0, 1.66, 0.9], fov: 42, vignette: 0.8, bloom: 0.6, exposure: 1.7 }; } },
@@ -126,14 +126,14 @@ export function words(c, W, H, o) {
   c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 30; c.shadowOffsetY = 10; round(x, y, bw, bh, 26); c.fillStyle = '#14100f'; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 7; c.strokeStyle = '#b9bfc2'; c.stroke();
   round(x + 20, y + 20, 206, bh - 40, 14); c.fillStyle = '#260b09'; c.fill(); led(c, '3-4', x + 123, y + bh / 2, 17, '#ff3f2c');
   const tx = x + 256; c.textAlign = 'left';
-  if (!done) { c.font = '800 60px Poppins'; c.fillStyle = '#fff'; c.fillText(o.box[0], tx, y + 56); c.fillStyle = '#ffc93c'; c.fillText(o.box[1], tx, y + 122); }
-  else { c.font = '800 60px Poppins'; c.fillStyle = '#8d8a88'; c.fillText('GATE', tx, y + 56); c.fillStyle = '#7dff9b'; c.fillText('WAIT', tx, y + 122); c.lineWidth = 15; c.lineCap = 'round'; c.strokeStyle = '#ff4b3a'; c.beginPath(); c.moveTo(tx + 262, y + 34); c.lineTo(tx + 304, y + 76); c.moveTo(tx + 304, y + 34); c.lineTo(tx + 262, y + 76); c.stroke(); c.strokeStyle = '#7dff9b'; c.beginPath(); c.moveTo(tx + 258, y + 122); c.lineTo(tx + 276, y + 142); c.lineTo(tx + 312, y + 98); c.stroke(); }
-  if (o.fx) { c.save(); c.translate(o.fxAt?.[0] ?? 500, o.fxAt?.[1] ?? 690); c.rotate(-0.13); c.textAlign = 'center'; c.font = '800 138px Poppins'; c.lineWidth = 38; c.strokeStyle = '#1a0a0a'; c.strokeText(o.fx, 0, 0); c.lineWidth = 16; c.strokeStyle = '#fff'; c.strokeText(o.fx, 0, 0); const g = c.createLinearGradient(0, -70, 0, 70); g.addColorStop(0, '#ffe04a'); g.addColorStop(1, '#ff5a2a'); c.fillStyle = g; c.fillText(o.fx, 0, 0); c.restore(); }
+  if (!done) { c.font = '800 60px Poppins'; c.fillStyle = '#fff'; c.fillText(o.box[0], tx, y + 56); c.fillStyle = LOOK.noir ? '#ff4634' : '#ffc93c'; c.fillText(o.box[1], tx, y + 122); }
+  else { c.font = '800 60px Poppins'; c.fillStyle = '#8d8a88'; c.fillText('GATE', tx, y + 56); c.fillStyle = LOOK.noir ? '#fff' : '#7dff9b'; c.fillText('WAIT', tx, y + 122); c.lineWidth = 15; c.lineCap = 'round'; c.strokeStyle = '#ff4b3a'; c.beginPath(); c.moveTo(tx + 262, y + 34); c.lineTo(tx + 304, y + 76); c.moveTo(tx + 304, y + 34); c.lineTo(tx + 262, y + 76); c.stroke(); c.strokeStyle = LOOK.noir ? '#fff' : '#7dff9b'; c.beginPath(); c.moveTo(tx + 258, y + 122); c.lineTo(tx + 276, y + 142); c.lineTo(tx + 312, y + 98); c.stroke(); }
+  if (o.fx) { c.save(); c.translate(o.fxAt?.[0] ?? 500, o.fxAt?.[1] ?? 690); c.rotate(-0.13); c.textAlign = 'center'; c.font = '800 138px Poppins'; c.lineWidth = 38; c.strokeStyle = '#1a0a0a'; c.strokeText(o.fx, 0, 0); c.lineWidth = 16; c.strokeStyle = '#fff'; c.strokeText(o.fx, 0, 0); const g = c.createLinearGradient(0, -70, 0, 70); g.addColorStop(0, LOOK.noir ? '#ff4a3a' : '#ffe04a'); g.addColorStop(1, LOOK.noir ? '#c3140c' : '#ff5a2a'); c.fillStyle = g; c.fillText(o.fx, 0, 0); c.restore(); }
   if (o.upto === 0) return c.restore();
   // who speaks, and what
   c.font = '800 66px Poppins'; const lines = []; let l = ''; for (const w of o.say.split(' ')) { if (c.measureText((l + ' ' + w).trim()).width > 860) { lines.push(l); l = w; } else l = (l + ' ' + w).trim(); } lines.push(l);
-  const y0 = h - 470 + (o.cap || 0) - (lines.length - 1) * 42; c.textAlign = 'center'; c.font = '800 40px Poppins'; const nw = c.measureText(o.who).width + 52; round(540 - nw / 2, y0 - 112, nw, 60, 30); c.fillStyle = COL[o.who]; c.fill(); c.lineWidth = 6; c.strokeStyle = '#15100f'; c.stroke(); c.fillStyle = '#15100f'; c.fillText(o.who, 540, y0 - 80);
-  c.font = '800 66px Poppins'; let n = 0; c.textAlign = 'left'; lines.forEach((t, i) => { let x = 540 - c.measureText(t).width / 2; for (const w of t.split(' ')) { const here = o.upto === undefined || n < o.upto; if (here) { c.lineWidth = 20; c.strokeStyle = '#120c0e'; c.strokeText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } x = 540 - c.measureText(t).width / 2; n -= t.split(' ').length; for (const w of t.split(' ')) { if (o.upto === undefined || n < o.upto) { c.fillStyle = o.upto && n === o.upto - 1 ? '#ffc93c' : '#fff'; c.fillText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } });
+  const y0 = h - 470 + (o.cap || 0) - (lines.length - 1) * 42; c.textAlign = 'center'; c.font = '800 40px Poppins'; const nw = c.measureText(o.who).width + 52; round(540 - nw / 2, y0 - 112, nw, 60, 30); c.fillStyle = LOOK.noir ? (o.who === '???' ? '#e02a20' : '#f1efe8') : COL[o.who]; c.fill(); c.lineWidth = 6; c.strokeStyle = '#15100f'; c.stroke(); c.fillStyle = '#15100f'; c.fillText(o.who, 540, y0 - 80);
+  c.font = '800 66px Poppins'; let n = 0; c.textAlign = 'left'; lines.forEach((t, i) => { let x = 540 - c.measureText(t).width / 2; for (const w of t.split(' ')) { const here = o.upto === undefined || n < o.upto; if (here) { c.lineWidth = 20; c.strokeStyle = '#120c0e'; c.strokeText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } x = 540 - c.measureText(t).width / 2; n -= t.split(' ').length; for (const w of t.split(' ')) { if (o.upto === undefined || n < o.upto) { c.fillStyle = o.upto && n === o.upto - 1 ? (LOOK.noir ? '#ff4634' : '#ffc93c') : '#fff'; c.fillText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } });
   c.restore();
 }
 function speed(c, W, H, n) { c.save(); c.translate(W / 2, H * 0.46); for (let i = 0; i < 90; i++) { const a = hash(i, 5) * 6.283, r0 = W * (0.62 + 0.35 * hash(i, 6)), w = 0.006 + 0.014 * hash(i, 7); c.fillStyle = `rgba(255,255,255,${0.16 + 0.3 * hash(i, 8)})`; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a - w) * H, Math.sin(a - w) * H); c.lineTo(Math.cos(a + w) * H, Math.sin(a + w) * H); c.fill(); } c.restore(); }
@@ -142,7 +142,7 @@ export function start(canvas, W, H, SS) {
   const draw = openPicture(canvas, W, H, SS), flat = document.createElement('canvas'); flat.width = W; flat.height = H; const c = flat.getContext('2d');
   return (id) => {
     const s = new THREE.Scene(), o = SHOTS.find((x) => x.id === id), v = o.make(s), cam = new THREE.PerspectiveCamera(v.fov, W / H, 0.03, 60);
-    cam.position.set(...v.eye); cam.lookAt(...v.look); cam.rotateZ(v.roll || 0); cam.updateMatrixWorld(); draw(s, cam, v);
+    cam.position.set(...v.eye); cam.lookAt(...v.look); cam.rotateZ(v.roll || 0); cam.updateMatrixWorld(); draw(s, cam, { ...v, style: LOOK.noir ? 3 : 0 });
     c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H); const clean = flat.toDataURL('image/png'); words(c, W, H, o, v); const full = flat.toDataURL('image/png');
     s.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); [m.material].flat().forEach((q) => { q.map?.dispose(); q.emissiveMap?.dispose(); q.dispose(); }); } if (m.isLight) m.dispose?.(); }); return { clean, full };
   };

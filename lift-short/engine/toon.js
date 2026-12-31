@@ -19,6 +19,7 @@ const ramp = (() => {
   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 })();
+export const LOOK = { noir: false }; // in the ink look red belongs to danger only: other red things turn grey
 export const RIM = { value: new THREE.Color(0, 0, 0) };
 export function toon(color, { map = null, side = THREE.FrontSide, emissive = null, glow = 1, emissiveMap = null, rim = 1, ...more } = {}) {
   const m = new THREE.MeshToonMaterial({ color, map, side, gradientMap: ramp, ...more });
@@ -108,19 +109,19 @@ export const strip = (rows, n = 24, m = 8, wave = 0) => {
 let ID = 1;
 export const newId = () => ID++;
 /** put a shape into a group. id: things with the same id get no line between them; crease: lines on hard edges; ink: how strong the line is */
-export function put(group, geo, mat, { id = ID++, crease = 0, ink = 1, cast = true, take = true, line = true } = {}) {
+export function put(group, geo, mat, { id = ID++, crease = 0, ink = 1, cast = true, take = true, line = true, red = 0 } = {}) {
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = cast; m.receiveShadow = take; m.frustumCulled = false;
-  m.userData = { id, crease, ink, line };
+  m.userData = { id, crease, ink, line, red };
   group.add(m);
   return m;
 }
 export const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 
 // ---------------------------------------------------------------- the picture
-const BUF = () => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uId: { value: 0 }, uCrease: { value: 0 }, uInk: { value: 1 } },
+const BUF = () => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uId: { value: 0 }, uCrease: { value: 0 }, uInk: { value: 1 }, uRed: { value: 0 } },
   vertexShader: 'out vec3 vN; out float vZ; void main() { vN = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.0); vZ = -p.z; gl_Position = projectionMatrix * p; }',
-  fragmentShader: 'layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 vN; in float vZ; uniform float uId, uCrease, uInk; void main() { vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0); a = vec4(n, uCrease); b = vec4(uId, vZ, uInk, 1.0); }' });
+  fragmentShader: 'layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 vN; in float vZ; uniform float uId, uCrease, uInk, uRed; void main() { vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0); a = vec4(n, uCrease); b = vec4(uId, vZ, uInk, uRed); }' });
 const FLAT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const quad = (uniforms, fragmentShader) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms, fragmentShader, vertexShader: FLAT, depthTest: false, depthWrite: false }));
 
@@ -156,6 +157,22 @@ export function openPicture(canvas, W, H, SS = 2) {
       c = c * 1.16 * uTint + uLift + texture2D(tB, vUv).rgb * uBloom; vec2 r = vUv - 0.5; c *= 1.0 - uVig * smoothstep(0.22, 0.85, length(r * vec2(0.95, 1.0)) * 1.25);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(l), c, uSat), 0.0); c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
       c += (fract(sin(dot(gl_FragCoord.xy + uSeed, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.018; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`);
+  // looks: 1 = old printed comic, 2 = hand-painted film poster, 3 = ink night with one colour
+  const graded = rt(W, H, { type: THREE.UnsignedByteType }), STYLE = quad({ t: { value: graded.texture }, tN: { value: null }, uS: { value: 0 }, uP: { value: new THREE.Vector2(1 / W, 1 / H) }, uK: { value: W / 1080 } }, `
+    uniform sampler2D t, tN; uniform int uS; uniform vec2 uP; uniform float uK; varying vec2 vUv;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+    float dots(vec2 px, float ang, float cell, float amount) { float s = sin(ang), c = cos(ang); vec2 q = mat2(c, -s, s, c) * px / cell; float d = length(fract(q) - 0.5); return smoothstep(0.06, -0.06, d - 0.72 * sqrt(clamp(amount, 0.0, 1.0))); }
+    void main() { vec2 px = gl_FragCoord.xy / uK; vec3 c = texture2D(t, vUv).rgb;
+      if (uS == 1) { vec2 o = vec2(2.6, -1.6) * uP * uK; c = vec3(texture2D(t, vUv + o).r, c.g, texture2D(t, vUv - o).b); float l = lum(c), line = smoothstep(0.13, 0.05, lum(texture2D(t, vUv).rgb));
+        c = pow(c, vec3(0.78)); vec3 q = floor(c * 5.0 + 0.5) / 5.0; q = mix(vec3(lum(q)), q, 1.35); float sh = clamp(1.05 - 1.75 * pow(l, 0.75), 0.0, 0.85); vec3 ink = vec3(0.10, 0.09, 0.26);
+        vec3 light = mix(q, vec3(1.0, 0.93, 0.78), 0.10) * 1.12; c = mix(light, mix(light * 0.45, ink, 0.55), dots(px, 0.6, 9.5, sh)); c = mix(c, vec3(1.0, 0.86, 0.42), 0.30 * dots(px, 1.25, 9.5, clamp(l * 1.5 - 0.62, 0.0, 0.6)));
+        c = mix(c, vec3(0.07, 0.05, 0.10), line); float paper = 0.93 + 0.09 * vn(px * 0.55) - 0.05 * vn(px * 0.03); c = mix(vec3(0.10, 0.08, 0.10), vec3(0.99, 0.94, 0.82), c) * paper; }
+      if (uS == 2) { vec3 best = c; float bv = 1e9; float a = 3.0 * vn(px * 0.006) + 0.7; mat2 r = mat2(cos(a), -sin(a), sin(a), cos(a)); for (int k = 0; k < 4; k++) { vec2 s = vec2(k == 0 || k == 3 ? 1.0 : -1.0, k < 2 ? 1.0 : -1.0); vec3 m = vec3(0.0), v = vec3(0.0); for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) { vec3 q = texture2D(t, vUv + r * (vec2(float(i) * 1.9, float(j) * 1.1) * s) * uP * uK).rgb; m += q; v += q * q; } m /= 24.0; v = abs(v / 24.0 - m * m); float w = v.r + v.g + v.b; if (w < bv) { bv = w; best = m; } }
+        c = best; float l = lum(c); vec2 b = r * px; float stroke = vn(vec2(b.x * 0.022, b.y * 0.19)) * 0.65 + vn(vec2(b.x * 0.05, b.y * 0.5)) * 0.35; c = mix(vec3(l), c, 1.4); c = mix(c * vec3(0.62, 0.95, 1.08) + vec3(0.0, 0.035, 0.05), c * vec3(1.22, 1.03, 0.72) + vec3(0.07, 0.025, 0.0), smoothstep(0.16, 0.6, l)); c *= 0.78 + 0.5 * stroke; c = pow(max(c, 0.0), vec3(0.86)); c *= 0.95 + 0.08 * vn(px * 0.8); }
+      if (uS == 3) { float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 0.02), l = lum(c); float may = 0.0; for (int i = 0; i < 4; i++) may += texture2D(tN, vUv + (vec2(i & 1, i >> 1) - 0.5) * uP * 0.9).a * 0.25; float red = may * smoothstep(0.25, 0.45, sat) * smoothstep(0.03, 0.12, c.r) * smoothstep(0.72, 0.52, c.g / max(c.r, 0.01));
+        float g = pow(smoothstep(0.015, 0.60, l), 0.82); g = (floor(g * 6.0) + smoothstep(0.35, 0.65, fract(g * 6.0) + 0.16 * (vn(px * 0.45) - 0.5))) / 6.0; vec3 d = mix(vec3(0.035, 0.05, 0.085), vec3(0.86, 0.87, 0.82), pow(g, 1.05)); float hatch = smoothstep(0.55, 0.75, sin((px.x + px.y) * 0.62 + 2.0 * vn(px * 0.05))) * smoothstep(0.42, 0.16, l) * smoothstep(0.03, 0.08, l); d = mix(d, d * 0.45, hatch); c = mix(d, vec3(0.93, 0.13, 0.10) * (0.36 + 0.95 * c.r), red); c *= 0.95 + 0.09 * vn(px * 0.6); }
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`);
   const draw = (q, to) => { renderer.setRenderTarget(to); q.render(renderer); };
   return (scene, camera, look = {}) => {
     renderer.setRenderTarget(colour); renderer.setClearColor(look.back || 0x05060c, 1); renderer.clear(); renderer.render(scene, camera);
@@ -163,7 +180,7 @@ export function openPicture(canvas, W, H, SS = 2) {
     const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     scene.traverse((o) => { if (!o.isMesh) return; swap.push([o, o.material, o.visible]);
       if (o.userData.line === false) { o.visible = false; return; }
-      const m = BUF(); m.uniforms.uId.value = o.userData.id; m.uniforms.uCrease.value = o.userData.crease; m.uniforms.uInk.value = o.userData.ink; o.material = m; });
+      const m = BUF(); m.uniforms.uId.value = o.userData.id; m.uniforms.uCrease.value = o.userData.crease; m.uniforms.uInk.value = o.userData.ink; m.uniforms.uRed.value = o.userData.red; o.material = m; });
     const bg = scene.background; scene.background = null;
     renderer.setRenderTarget(buf); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, camera);
     swap.forEach(([o, m, v]) => { if (o.material !== m) o.material.dispose(); o.material = m; o.visible = v; }); scene.background = bg; renderer.shadowMap.autoUpdate = sh;
@@ -172,6 +189,6 @@ export function openPicture(canvas, W, H, SS = 2) {
     K.tC.value = colour.texture; K.tA.value = ao.texture; draw(INK, inked);
     B.t.value = colour.texture; B.cut.value = look.cut ?? 1.75; B.d.value.set(1.4 / (W >> 2), 0); draw(BLUR, b1); B.t.value = b1.texture; B.cut.value = 0; B.d.value.set(0, 1.4 / (H >> 2)); draw(BLUR, b2);
     G.tC.value = inked.texture; G.tB.value = b2.texture; G.uTint.value.set(...(look.tint || [1, 1, 1])); G.uLift.value.set(...(look.lift || [0, 0, 0])); G.uExp.value = look.exposure ?? 1; G.uVig.value = look.vignette ?? 0.55; G.uSat.value = look.sat ?? 1.12; G.uBloom.value = look.bloom ?? 0.5;
-    draw(GRADE, null);
+    if (look.style) { draw(GRADE, graded); STYLE.material.uniforms.uS.value = look.style; STYLE.material.uniforms.tN.value = buf.textures[1]; draw(STYLE, null); } else draw(GRADE, null);
   };
 }

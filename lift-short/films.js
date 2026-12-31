@@ -49,8 +49,8 @@ const FILMS = {
 
 export function open(id, canvas, W, H, SS) {
   const F = FILMS[id], draw = openPicture(canvas, W, H, SS), s = new THREE.Scene(), L = F.set(s), stay = new Set(s.children), flat = document.createElement('canvas'); flat.width = W; flat.height = H; const c = flat.getContext('2d'), cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 60);
-  window.frame = (n) => {
-    const t = n / FPS, v = F.act(s, t, L); cam.fov = v.fov; cam.position.set(...v.eye); cam.lookAt(...v.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); draw(s, cam, v); c.drawImage(canvas, 0, 0); words(c, W, H, { ...F, upto: F.says.filter((x) => t >= x).length });
+  window.frame = (n, look = {}) => {
+    const t = n / FPS, v = { ...F.act(s, t, L), ...look }; cam.fov = v.fov; cam.position.set(...v.eye); cam.lookAt(...v.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); draw(s, cam, v); c.drawImage(canvas, 0, 0); if (!look.bare) words(c, W, H, { ...F, upto: F.says.filter((x) => t >= x).length });
     for (const o of [...s.children]) if (!stay.has(o)) { s.remove(o); o.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); [m.material].flat().forEach((q) => { q.map?.dispose(); q.emissiveMap?.dispose(); q.dispose(); }); } }); }
     return flat.toDataURL('image/jpeg', 0.95);
   };

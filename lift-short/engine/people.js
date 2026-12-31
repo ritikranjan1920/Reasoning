@@ -1,5 +1,5 @@
 // people.js: our own cast. A person is built fresh for one pose: body, arms that reach a place (IK), hands with fingers, a head with a drawn face.
-import { THREE, V, lerp, clamp, smooth, hash, toon, canvasMap, grid, ball, egg, limb, strip, put, newId } from './toon.js';
+import { LOOK, THREE, V, lerp, clamp, smooth, hash, toon, canvasMap, grid, ball, egg, limb, strip, put, newId } from './toon.js';
 
 const S = 1400;
 // ---------------------------------------------------------------- the face: x, y from -1 to 1 over the front of the head
@@ -42,8 +42,8 @@ function drawFace(c, skin, f, look, only) {
   if (!only) {
     c.fillStyle = shade(skin, 0.62); // under the nose
     for (const s of [-1, 1]) { ell(s * 0.052, -0.19, 0.017, 0.011, s * 0.3); c.fill(); }
-    const m = f.mouth || 'flat', my = (look.mouthY ?? -0.46) + (f.my || 0), mw = f.mw ?? 1, lip = look.lip || shade(skin, 0.6);
-    const hole = (path, teeth, tongue) => { c.save(); path(); c.fillStyle = '#4a1016'; c.fill(); c.clip(); if (tongue) { c.fillStyle = '#c9545a'; ell(0, my + tongue, 0.14 * mw, 0.075); c.fill(); } if (teeth) { c.fillStyle = '#fffaf0'; c.fillRect(-0.4, my + teeth, 0.8, 0.3); if (look.gap) { c.fillStyle = '#4a1016'; c.fillRect(0.015, my + teeth - 0.02, 0.05, 0.3); } } c.restore(); path(); line(0.024, look.lip ? lip : ink); c.stroke(); };
+    const m = f.mouth || 'flat', my = (look.mouthY ?? -0.46) + (f.my || 0), mw = f.mw ?? 1, lip = (!LOOK.noir && look.lip) || shade(skin, 0.6);
+    const hole = (path, teeth, tongue) => { c.save(); path(); c.fillStyle = LOOK.noir ? '#1c1a1a' : '#4a1016'; c.fill(); c.clip(); if (tongue) { c.fillStyle = LOOK.noir ? '#8a8484' : '#c9545a'; ell(0, my + tongue, 0.14 * mw, 0.075); c.fill(); } if (teeth) { c.fillStyle = '#fffaf0'; c.fillRect(-0.4, my + teeth, 0.8, 0.3); if (look.gap) { c.fillStyle = '#4a1016'; c.fillRect(0.015, my + teeth - 0.02, 0.05, 0.3); } } c.restore(); path(); line(0.024, look.lip ? lip : ink); c.stroke(); };
     if (m === 'flat') { line(0.026); c.beginPath(); c.moveTo(-0.13 * mw, my); c.quadraticCurveTo(0, my + (f.bend ?? 0.02), 0.13 * mw, my); c.stroke(); }
     if (m === 'wavy') { line(0.026); c.beginPath(); c.moveTo(-0.17 * mw, my - 0.02); c.bezierCurveTo(-0.1, my + 0.07, -0.05, my + 0.05, 0, my - 0.005); c.bezierCurveTo(0.05, my - 0.05, 0.1, my + 0.02, 0.17 * mw, my - 0.02); c.stroke(); }
     if (m === 'o') hole(() => ell(0, my, 0.095 * mw, 0.12), 0.075, -0.09);
@@ -85,12 +85,12 @@ export const CAST = {
   neha: { skin: '#dfa273', tall: 1.0, hipY: 0.76, sh: 0.155, neck: 0.05, R: 0.186, head: { w: 1, h: 1.13, jaw: 0.24, cheek: 0.05 }, limb: [0.25, 0.23], sleeve: '#e2a11f', long: 0.62,
     face: { lash: 1, blush: '#d8604a55', lip: '#a63c3c', iris: '#5a2f16', bindi: '#a3122a', mouthY: -0.47 },
     body: [[0.42, 0.215, 0.15], [0.62, 0.185, 0.135], [0.8, 0.142, 0.108], [0.95, 0.158, 0.118], [1.07, 0.158, 0.105], [1.135, 0.12, 0.08], [1.165, 0.052, 0.05]],
-    map: () => cloth((c, w, h) => { c.fillStyle = '#e2a11f'; c.fillRect(0, 0, w, h); for (let j = 0; j < 17; j++) for (let i = 0; i < 26; i++) { const x = (i + (j % 2) / 2) * w / 26, y = j * h / 17 + 26; c.fillStyle = '#b5451f'; for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(x + Math.cos(k * 1.571) * 6, y + Math.sin(k * 1.571) * 8, 4.2, 5.6, 0, 0, 7); c.fill(); } }
-      c.fillStyle = '#8c2f1a'; c.fillRect(0, h - 46, w, 46); c.fillStyle = '#f5cf6a'; c.fillRect(0, h - 54, w, 8); c.fillStyle = '#8c2f1a'; c.beginPath(); c.moveTo(w / 2 - 26, 40); c.lineTo(w / 2 + 26, 40); c.lineTo(w / 2 + 12, 300); c.lineTo(w / 2 - 12, 300); c.fill(); c.fillStyle = '#f5cf6a'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w / 2, 130 + i * 44, 7, 0, 7); c.fill(); } }), legs: '#f3ead6', shoe: '#7a4b2a' },
+    map: () => cloth((c, w, h) => { c.fillStyle = '#e2a11f'; c.fillRect(0, 0, w, h); for (let j = 0; j < 17; j++) for (let i = 0; i < 26; i++) { const x = (i + (j % 2) / 2) * w / 26, y = j * h / 17 + 26; c.fillStyle = LOOK.noir ? '#6e6450' : '#b5451f'; for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(x + Math.cos(k * 1.571) * 6, y + Math.sin(k * 1.571) * 8, 4.2, 5.6, 0, 0, 7); c.fill(); } }
+      const hem = LOOK.noir ? '#4a4538' : '#8c2f1a'; c.fillStyle = hem; c.fillRect(0, h - 46, w, 46); c.fillStyle = '#f5cf6a'; c.fillRect(0, h - 54, w, 8); c.fillStyle = hem; c.beginPath(); c.moveTo(w / 2 - 26, 40); c.lineTo(w / 2 + 26, 40); c.lineTo(w / 2 + 12, 300); c.lineTo(w / 2 - 12, 300); c.fill(); c.fillStyle = '#f5cf6a'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w / 2, 130 + i * 44, 7, 0, 7); c.fill(); } }), legs: '#f3ead6', shoe: '#7a4b2a' },
   golu: { skin: '#d99865', tall: 0.74, hipY: 0.5, sh: 0.118, neck: 0.036, R: 0.178, head: { w: 1.05, h: 1.03, jaw: 0.1, cheek: 0.13 }, limb: [0.165, 0.155], sleeve: '#2f7fc4', long: 0.42,
     face: { eye: 1.12, eyeY: 0.0, blush: '#e0604a66', gap: 1, mouthY: -0.48, brow: 0.024, browY: 1.05 },
     body: [[0.4, 0.14, 0.11], [0.5, 0.14, 0.112], [0.62, 0.134, 0.108], [0.72, 0.128, 0.098], [0.79, 0.118, 0.085], [0.835, 0.085, 0.065], [0.855, 0.042, 0.042]],
-    map: () => cloth((c, w, h) => { c.fillStyle = '#2f7fc4'; c.fillRect(0, 0, w, h); c.fillStyle = '#f7f2e2'; c.fillRect(0, h * 0.42, w, h * 0.13); c.fillStyle = '#f2c230'; c.fillRect(0, h * 0.58, w, h * 0.05); c.fillStyle = '#d8402f'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 52; c.lineTo(w / 2 + Math.cos(a) * r * 0.9, h * 0.485 + Math.sin(a) * r); } c.fill(); }), legs: '#40352f', shorts: 1, shoe: '#d8402f' },
+    map: () => cloth((c, w, h) => { c.fillStyle = '#2f7fc4'; c.fillRect(0, 0, w, h); c.fillStyle = '#f7f2e2'; c.fillRect(0, h * 0.42, w, h * 0.13); c.fillStyle = '#f2c230'; c.fillRect(0, h * 0.58, w, h * 0.05); c.fillStyle = LOOK.noir ? '#444' : '#d8402f'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 52; c.lineTo(w / 2 + Math.cos(a) * r * 0.9, h * 0.485 + Math.sin(a) * r); } c.fill(); }), legs: '#40352f', shorts: 1, shoe: '#d8402f' },
   dadi: { skin: '#d19a70', tall: 0.9, hipY: 0.66, sh: 0.15, neck: 0.045, R: 0.18, head: { w: 1.03, h: 1.06, jaw: 0.12, cheek: 0.09 }, limb: [0.22, 0.2], sleeve: '#7b2f4e', long: 0.5,
     face: { old: 1, eye: 0.88, brow: 0.021, browCol: '#a9a29c', iris: '#4a2e1e', mouthY: -0.49, lip: '#95564a' },
     body: [[0.1, 0.24, 0.19], [0.4, 0.215, 0.175], [0.66, 0.19, 0.155], [0.82, 0.165, 0.14], [0.93, 0.155, 0.12], [1.0, 0.115, 0.085], [1.03, 0.05, 0.05]],
@@ -157,10 +157,10 @@ export function person(scene, who, pose) {
   const bend = (y) => { const k = clamp((y - spec.hipY * 0.8) / (y1 - spec.hipY * 0.8), 0, 1.2); return V(ls * k * k, y - drop * smooth(0, spec.hipY, y) - 0.35 * (lf * lf + ls * ls) * k * k, lf * k * k); };
   const col = (k) => new THREE.CatmullRomCurve3(B.map((b) => V(b[0], b[1], b[2]))).getPoint(k), tw = pose.twist || 0;
   const surf = (u, v, out = 1) => { const b = col(v), a = u * Math.PI * 2, c = bend(b.x), w = tw * v, x = -Math.sin(a) * b.y * out, z = -Math.cos(a) * b.z * out; return V(x * Math.cos(w) + z * Math.sin(w), 0, -x * Math.sin(w) + z * Math.cos(w)).add(c); };
-  put(g, grid(72, 60, (u, v) => surf(u, v)), toon('#ffffff', { map: spec.map(), side: THREE.DoubleSide }));
+  put(g, grid(72, 60, (u, v) => surf(u, v)), toon('#ffffff', { map: spec.map(), side: THREE.DoubleSide }), { red: who === 'khanna' ? 1 : 0 });
   // legs
   if (spec.legs) for (const s of [-1, 1]) { const x = s * spec.sh * 0.52, k = spec.hipY - drop; put(g, limb([V(x * 0.8, k - 0.05, 0), V(x * 1.1, k * 0.52, 0.02 + drop * 0.6), V(x * 1.1, 0.07, 0)], who === 'khanna' ? [0.1, 0.082, 0.075] : who === 'golu' ? [0.066, 0.05, 0.04] : [0.05, 0.06, 0.042]), toon(spec.shorts ? spec.skin : spec.legs)); if (spec.shorts) put(g, limb([V(x, k + 0.02, 0), V(x * 1.12, k * 0.56, 0.02)], [0.074, 0.078]), toon(spec.legs)); }
-  for (const s of [-1, 1]) { const f = put(g, ball((d) => V(d.x * 0.046, Math.max(d.y, -0.6) * 0.045, d.z * 0.092), 32, 20), toon(spec.shoe)); f.position.set(s * spec.sh * 0.6, 0.03, 0.045); f.rotation.y = s * 0.2; }
+  for (const s of [-1, 1]) { const f = put(g, ball((d) => V(d.x * 0.046, Math.max(d.y, -0.6) * 0.045, d.z * 0.092), 32, 20), toon(LOOK.noir ? '#2a2a2a' : spec.shoe)); f.position.set(s * spec.sh * 0.6, 0.03, 0.045); f.rotation.y = s * 0.2; }
   // neck and head
   const neck = bend(y1), hc = neck.clone().add(V(ls * 0.12, spec.R * spec.head.h * 0.86, 0.012 + lf * 0.2));
   put(g, limb([neck.clone().add(V(0, -0.05, -0.005)), neck.clone().add(V(0, 0.03, 0)), hc.clone().add(V(0, -spec.R * 0.5, -0.02))], [spec.neck, spec.neck * 0.92, spec.neck * 0.92]), toon(spec.skin));
