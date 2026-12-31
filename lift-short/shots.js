@@ -9,7 +9,7 @@ const night = (s, k = 1) => { s.add(new THREE.HemisphereLight('#4a62b8', '#241c3
 const at = (g, o, p, r = [0, 0, 0]) => { o.position.set(...p); o.rotation.set(...r); return o; };
 const boxOf = (s, p, r, flat = 1) => { const g = new THREE.Group(); s.add(g); at(s, g, p, r); sweets(g, { flat }); return g; };
 /** the arm that nobody knows: from above or behind, grey and too long */
-const stranger = (s, pts, dir, palm, kind = 'reach', side = 1, k = 1.35) => { const g = new THREE.Group(); s.add(g); const skin = '#8d9a94', n = pts.length, e = V(...pts[n - 1]); put(g, limb([V(...pts[n - 2]).lerp(e, 0.3), e], [0.036, 0.028]), toon(skin, { rim: 1.5 }), { id: 990 }); put(g, limb(pts.slice(0, n - 1).concat([V(...pts[n - 2]).lerp(e, 0.45).toArray()]), [0.075, 0.066, 0.058]), toon('#2a2d3a', { rim: 1.6 })); const h = hand(skin, kind, side, { k, thin: 0.84, long: 1.3, nail: '#3d3a33', id: 990 }); h.position.copy(e); aim(h, dir, palm); g.add(h); return g; };
+export const stranger = (s, pts, dir, palm, kind = 'reach', side = 1, k = 1.35) => { const g = new THREE.Group(); s.add(g); const skin = '#8d9a94', n = pts.length, e = V(...pts[n - 1]); put(g, limb([V(...pts[n - 2]).lerp(e, 0.3), e], [0.036, 0.028]), toon(skin, { rim: 1.5 }), { id: 990 }); put(g, limb(pts.slice(0, n - 1).concat([V(...pts[n - 2]).lerp(e, 0.45).toArray()]), [0.075, 0.066, 0.058]), toon('#2a2d3a', { rim: 1.6 })); const h = hand(skin, kind, side, { k, thin: 0.84, long: 1.3, nail: '#3d3a33', id: 990 }); h.position.copy(e); aim(h, dir, palm); g.add(h); return g; };
 const scared = { open: 1.12, size: 1.08, pupil: 0.8, brow: [0.9, -0.5] };
 const Q1 = ['GATE KHOLOGE', 'YA WAIT?'], Q2 = ['GATE', 'WAIT'];
 
@@ -118,7 +118,7 @@ export const SHOTS = [
 
 // ---------------------------------------------------------------- words on the picture
 const COL = { Golu: '#5cc0ff', Khanna: '#ff8a8a', Neha: '#ffc93c', Dadi: '#d3b8ff', '???': '#b8c4c0' };
-function words(c, W, H, o, view) {
+export function words(c, W, H, o) {
   const k = W / 1080; c.save(); c.scale(k, k); const h = H / k; c.textBaseline = 'middle'; c.lineJoin = 'round';
   const round = (x, y, w, hh, r) => { c.beginPath(); c.roundRect(x, y, w, hh, r); };
   // the question sits on the lift's own floor display
@@ -129,10 +129,11 @@ function words(c, W, H, o, view) {
   if (!done) { c.font = '800 60px Poppins'; c.fillStyle = '#fff'; c.fillText(o.box[0], tx, y + 56); c.fillStyle = '#ffc93c'; c.fillText(o.box[1], tx, y + 122); }
   else { c.font = '800 60px Poppins'; c.fillStyle = '#8d8a88'; c.fillText('GATE', tx, y + 56); c.fillStyle = '#7dff9b'; c.fillText('WAIT', tx, y + 122); c.lineWidth = 15; c.lineCap = 'round'; c.strokeStyle = '#ff4b3a'; c.beginPath(); c.moveTo(tx + 262, y + 34); c.lineTo(tx + 304, y + 76); c.moveTo(tx + 304, y + 34); c.lineTo(tx + 262, y + 76); c.stroke(); c.strokeStyle = '#7dff9b'; c.beginPath(); c.moveTo(tx + 258, y + 122); c.lineTo(tx + 276, y + 142); c.lineTo(tx + 312, y + 98); c.stroke(); }
   if (o.fx) { c.save(); c.translate(o.fxAt?.[0] ?? 500, o.fxAt?.[1] ?? 690); c.rotate(-0.13); c.textAlign = 'center'; c.font = '800 138px Poppins'; c.lineWidth = 38; c.strokeStyle = '#1a0a0a'; c.strokeText(o.fx, 0, 0); c.lineWidth = 16; c.strokeStyle = '#fff'; c.strokeText(o.fx, 0, 0); const g = c.createLinearGradient(0, -70, 0, 70); g.addColorStop(0, '#ffe04a'); g.addColorStop(1, '#ff5a2a'); c.fillStyle = g; c.fillText(o.fx, 0, 0); c.restore(); }
+  if (o.upto === 0) return c.restore();
   // who speaks, and what
   c.font = '800 66px Poppins'; const lines = []; let l = ''; for (const w of o.say.split(' ')) { if (c.measureText((l + ' ' + w).trim()).width > 860) { lines.push(l); l = w; } else l = (l + ' ' + w).trim(); } lines.push(l);
   const y0 = h - 470 + (o.cap || 0) - (lines.length - 1) * 42; c.textAlign = 'center'; c.font = '800 40px Poppins'; const nw = c.measureText(o.who).width + 52; round(540 - nw / 2, y0 - 112, nw, 60, 30); c.fillStyle = COL[o.who]; c.fill(); c.lineWidth = 6; c.strokeStyle = '#15100f'; c.stroke(); c.fillStyle = '#15100f'; c.fillText(o.who, 540, y0 - 80);
-  c.font = '800 66px Poppins'; lines.forEach((t, i) => { c.lineWidth = 20; c.strokeStyle = '#120c0e'; c.strokeText(t, 540, y0 + i * 84); c.fillStyle = '#fff'; c.fillText(t, 540, y0 + i * 84); });
+  c.font = '800 66px Poppins'; let n = 0; c.textAlign = 'left'; lines.forEach((t, i) => { let x = 540 - c.measureText(t).width / 2; for (const w of t.split(' ')) { const here = o.upto === undefined || n < o.upto; if (here) { c.lineWidth = 20; c.strokeStyle = '#120c0e'; c.strokeText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } x = 540 - c.measureText(t).width / 2; n -= t.split(' ').length; for (const w of t.split(' ')) { if (o.upto === undefined || n < o.upto) { c.fillStyle = o.upto && n === o.upto - 1 ? '#ffc93c' : '#fff'; c.fillText(w, x, y0 + i * 84); } x += c.measureText(w + ' ').width; n++; } });
   c.restore();
 }
 function speed(c, W, H, n) { c.save(); c.translate(W / 2, H * 0.46); for (let i = 0; i < 90; i++) { const a = hash(i, 5) * 6.283, r0 = W * (0.62 + 0.35 * hash(i, 6)), w = 0.006 + 0.014 * hash(i, 7); c.fillStyle = `rgba(255,255,255,${0.16 + 0.3 * hash(i, 8)})`; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a - w) * H, Math.sin(a - w) * H); c.lineTo(Math.cos(a + w) * H, Math.sin(a + w) * H); c.fill(); } c.restore(); }

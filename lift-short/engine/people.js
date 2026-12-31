@@ -60,11 +60,11 @@ function drawFace(c, skin, f, look, only) {
 }
 
 // ---------------------------------------------------------------- hands
-const HANDS = { // how far each finger bends (thumb last), and how far they spread
+export const HANDS = { // how far each finger bends (thumb last), and how far they spread
   open: [[0.25, 0.2, 0.22, 0.3], 0.35, 0.16], relax: [[0.6, 0.65, 0.7, 0.8], 0.5, 0.05], grip: [[1.35, 1.4, 1.4, 1.4], 1.0, 0.0], point: [[0.06, 1.55, 1.6, 1.6], 1.1, 0.0], hold: [[0.95, 1.0, 1.0, 1.05], 0.75, 0.04], reach: [[0.42, 0.34, 0.4, 0.5], 0.25, 0.2], flat: [[0.05, 0.04, 0.05, 0.08], 0.2, 0.06], claw: [[0.85, 0.8, 0.85, 0.95], 0.6, 0.14] };
 /** hand at the wrist: +y to the fingers, +z out of the palm; side 1 = right hand */
 export function hand(skin, kind = 'relax', side = 1, { k = 1, thin = 1, nail = null, long = 1, id } = {}) {
-  const g = new THREE.Group(), m = toon(skin), [bend, thumb, spread] = HANDS[kind];
+  const g = new THREE.Group(), m = toon(skin), [bend, thumb, spread] = Array.isArray(kind) ? kind : HANDS[kind];
   put(g, ball((d) => V(d.x * 0.041 * (1 + 0.12 * d.y), 0.045 + d.y * 0.05, d.z * 0.019 - 0.002), 28, 18), m, { id: id ?? newId() });
   const finger = (base, dir, len, r, b, axis) => {
     const pts = [base.clone()], w = dir.clone(); let p = base.clone();
