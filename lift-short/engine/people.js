@@ -15,6 +15,7 @@ function drawFace(c, skin, f, look, only) {
   const ex = look.eyeX ?? 0.34, ey = look.eyeY ?? 0.06, k = (look.eye ?? 1) * (f.size ?? 1), rx = 0.205 * k, ry = 0.25 * k;
   if (!only) {
     if (look.blush) for (const s of [-1, 1]) { const g = c.createRadialGradient(s * 0.5, -0.24, 0, s * 0.5, -0.24, 0.24); g.addColorStop(0, look.blush); g.addColorStop(1, look.blush.slice(0, 7) + '00'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); }
+    if (look.spots) for (const s of [-1, 1]) { c.fillStyle = 'rgba(232,84,66,.42)'; ell(s * 0.56, -0.2, 0.15, 0.12); c.fill(); }
     if (look.old) { for (const s of [-1, 1]) { taper([[s * 0.17, -0.2], [s * 0.35, -0.3], [s * 0.36, -0.47]], 0.011, 0.004, shade(skin, 0.55)); taper([[s * 0.2, -0.21], [s * 0.36, -0.29], [s * 0.52, -0.2]], 0.009, 0.004, shade(skin, 0.6));
         taper([[s * 0.62, 0.1], [s * 0.7, 0.14], [s * 0.76, 0.22]], 0.009, 0.003, shade(skin, 0.6)); taper([[s * 0.62, 0.03], [s * 0.7, 0.0], [s * 0.76, -0.05]], 0.009, 0.003, shade(skin, 0.6)); }
       for (const y of [0.53, 0.62]) taper([[-0.24, y], [0, y + 0.03], [0.24, y]], 0.007, 0.007, shade(skin, 0.68)); }
@@ -24,12 +25,15 @@ function drawFace(c, skin, f, look, only) {
     const o = f.open ?? 1, x = s * ex, top = ry * o, low = ry * 0.86;
     const eye = () => { c.beginPath(); c.moveTo(x - rx, ey - 0.01); c.bezierCurveTo(x - rx, ey + top * 1.3, x + rx, ey + top * 1.3, x + rx, ey - 0.01); c.bezierCurveTo(x + rx * 0.98, ey - low * 1.25, x - rx * 0.98, ey - low * 1.25, x - rx, ey - 0.01); c.closePath(); };
     if (f.shut) { if (!only) { line(0.03); c.beginPath(); c.moveTo(x - rx, ey); c.quadraticCurveTo(x, ey - 0.13, x + rx, ey); c.stroke(); } continue; }
+    if (look.bead) { if (only) continue; const [dx, dy] = f.iris || [0, 0], px = x + dx * 0.05, py = ey + dy * 0.07, w = 0.105 * k * (0.75 + 0.25 * (f.pupil ?? 1)), hh = 0.165 * k * Math.min(o, 1.15); c.fillStyle = '#1b0f0d'; ell(px, py, w, hh); c.fill(); c.fillStyle = '#fff'; ell(px + w * (0.28 + dx * 0.3), py + hh * (0.38 + dy * 0.25), w * 0.36, hh * 0.27); c.fill(); ell(px - w * 0.36, py - hh * 0.42, w * 0.16, hh * 0.12); c.fill();
+      const [bi, bo] = f.brow || [0, 0], by = ey + 0.31 * (look.browY ?? 1); taper([[x - s * 0.13, by + bi * 0.12], [x, by + 0.05 + (bi + bo) * 0.05], [x + s * 0.16, by - 0.02 + bo * 0.12]], look.brow, look.brow * 0.7, look.browCol || '#2a1712'); continue; }
     eye(); c.save(); c.clip(); c.fillStyle = only ? '#8f949c' : '#fdfbf6'; c.fillRect(x - 0.4, ey - 0.4, 0.8, 0.8);
     if (!only) { c.fillStyle = 'rgba(120,110,160,.28)'; ell(x, ey + top * 1.02, rx * 1.2, ry * 0.36); c.fill(); }
-    const [dx, dy] = f.iris || [0, 0], ir = 0.108 * k * (f.pupil ?? 1), ix = x + dx * rx * 0.62, iy = ey + dy * ry * 0.6;
+    const [dx, dy] = f.iris || [0, 0], ir = 0.108 * k * (f.pupil ?? 1) * (look.irisK ?? 1), ix = x + dx * rx * 0.62, iy = ey + dy * ry * 0.6;
     if (!only) { c.fillStyle = look.iris || '#5b3218'; ell(ix, iy, ir, ir * 1.1); c.fill(); line(0.014); c.stroke(); }
     c.fillStyle = only ? '#000' : '#150a08'; if (only) { ell(ix, iy, ir, ir * 1.1); c.fill(); } else { ell(ix, iy, ir * 0.6, ir * 0.68); c.fill(); }
-    c.fillStyle = '#fff'; ell(ix + ir * 0.36, iy + ir * 0.44, ir * 0.3, ir * 0.34); c.fill(); ell(ix - ir * 0.4, iy - ir * 0.42, ir * 0.14, ir * 0.15); c.fill();
+    c.fillStyle = '#fff'; ell(ix + ir * 0.36, iy + ir * 0.44, ir * 0.3, ir * 0.34); c.fill(); ell(ix - ir * 0.4, iy - ir * 0.42, ir * 0.14, ir * 0.15); c.fill(); if (look.sparkle && !only) { c.fillStyle = 'rgba(255,190,110,.55)'; ell(ix, iy - ir * 0.62, ir * 0.55, ir * 0.24); c.fill(); }
+    if (look.lid && !only) { c.fillStyle = shade(skin, 0.86); c.fillRect(x - 0.4, ey + top * (0.42 + 0.3 * clamp((f.size ?? 1) - 1, 0, 0.2) * 5), 0.8, 0.5); line(0.014, shade(skin, 0.45)); c.beginPath(); c.moveTo(x - 0.4, ey + top * (0.42 + 0.3 * clamp((f.size ?? 1) - 1, 0, 0.2) * 5)); c.lineTo(x + 0.4, ey + top * (0.42 + 0.3 * clamp((f.size ?? 1) - 1, 0, 0.2) * 5)); c.stroke(); }
     c.restore();
     if (only) continue;
     eye(); line(0.018); c.stroke();
@@ -41,7 +45,7 @@ function drawFace(c, skin, f, look, only) {
   }
   if (!only) {
     c.fillStyle = shade(skin, 0.62); // under the nose
-    for (const s of [-1, 1]) { ell(s * 0.052, -0.19, 0.017, 0.011, s * 0.3); c.fill(); }
+    if (!LOOK.people) for (const s of [-1, 1]) { ell(s * 0.052, -0.19, 0.017, 0.011, s * 0.3); c.fill(); }
     const m = f.mouth || 'flat', my = (look.mouthY ?? -0.46) + (f.my || 0), mw = f.mw ?? 1, lip = (!LOOK.noir && look.lip) || shade(skin, 0.6);
     const hole = (path, teeth, tongue) => { c.save(); path(); c.fillStyle = LOOK.noir ? '#1c1a1a' : '#4a1016'; c.fill(); c.clip(); if (tongue) { c.fillStyle = LOOK.noir ? '#8a8484' : '#c9545a'; ell(0, my + tongue, 0.14 * mw, 0.075); c.fill(); } if (teeth) { c.fillStyle = '#fffaf0'; c.fillRect(-0.4, my + teeth, 0.8, 0.3); if (look.gap) { c.fillStyle = '#4a1016'; c.fillRect(0.015, my + teeth - 0.02, 0.05, 0.3); } } c.restore(); path(); line(0.024, look.lip ? lip : ink); c.stroke(); };
     if (m === 'flat') { line(0.026); c.beginPath(); c.moveTo(-0.13 * mw, my); c.quadraticCurveTo(0, my + (f.bend ?? 0.02), 0.13 * mw, my); c.stroke(); }
@@ -102,6 +106,25 @@ export const CAST = {
       c.fillStyle = '#6d1822'; c.fillRect(0, h - 60, w, 60); c.fillStyle = '#dbeaf3'; c.beginPath(); c.moveTo(w / 2 - 105, 0); c.lineTo(w / 2 + 105, 0); c.lineTo(w / 2, 390); c.fill(); c.strokeStyle = '#6d1822'; c.lineWidth = 20; c.beginPath(); c.moveTo(w / 2 - 112, 0); c.lineTo(w / 2, 398); c.lineTo(w / 2 + 112, 0); c.stroke(); c.fillStyle = '#7f98a8'; for (const y of [130, 215, 295]) { c.beginPath(); c.arc(w / 2, y, 7, 0, 7); c.fill(); } }), legs: '#4c4a55', shoe: '#2a1c18' },
 };
 
+/** the same people drawn in another way */
+export function styled(who) {
+  const c = CAST[who], m = LOOK.people; if (!m) return c;
+  const s = { ...c, head: { ...c.head }, face: { ...c.face } }, f = s.face, h = s.head, fat = (k) => (s.body = c.body.map(([y, x, z], i) => [y, i > 4 ? x : x * k, i > 4 ? z : z * k]));
+  if (m === 1) { // big heads, big shining eyes low on the face, almost no nose
+    s.R = c.R * 1.17; h.w *= 1.05; h.h *= 0.95; h.cheek += 0.07; h.jaw = Math.max(h.jaw, 0.08); s.neck *= 0.82; s.handK = 1.12; s.nose = 0.62; s.noseY = -0.24; fat(1.04);
+    Object.assign(f, { eye: (f.eye ?? 1) * 1.2, eyeX: 0.375, eyeY: -0.08, irisK: 1.55, browY: 1.02, mouthY: (f.mouthY ?? -0.46) - 0.09, blush: '#f0604a88', sparkle: 1 });
+  }
+  if (m === 2) { // long faces, real noses, heavy eyelids: a newspaper cartoon
+    s.R = c.R * 0.98; h.w *= { neha: 0.86, golu: 0.93, dadi: 0.9, khanna: 0.9 }[who]; h.h *= { neha: 1.16, golu: 1.08, dadi: 1.1, khanna: 1.2 }[who]; h.jaw = { neha: 0.34, golu: 0.12, dadi: 0.3, khanna: -0.1 }[who]; h.cheek = { neha: 0.02, golu: 0.12, dadi: 0.05, khanna: 0.06 }[who];
+    s.nose = { neha: 1.05, golu: 1.12, dadi: 1.12, khanna: 1.3 }[who]; s.noseLong = { neha: 1.25, golu: 0.95, dadi: 1.0, khanna: 1.05 }[who]; s.noseY = -0.15; s.noseTint = 0.6; s.neck *= 0.86; s.thin = 0.88; fat({ neha: 0.93, golu: 1, dadi: 0.94, khanna: 1.02 }[who]);
+    Object.assign(f, { eye: (f.eye ?? 1) * 0.86, eyeX: 0.265, eyeY: 0.12, lid: 1, browY: 1.22, mouthY: (f.mouthY ?? -0.46) - 0.05, irisK: 0.86 });
+  }
+  if (m === 3) { // round and simple: solid eyes without white, rosy cheeks and nose, a thick warm line
+    s.R = c.R * 1.05; h.w *= 1.05; h.h *= 1.0; h.cheek *= 0.75; h.jaw *= 0.4; s.neck *= 0.95; s.nose = 1.12; s.noseY = -0.14; s.noseTint = 1.6; s.handK = 1.08; fat(1.08);
+    Object.assign(f, { bead: 1, eyeX: 0.31, eyeY: 0.04, eye: (f.eye ?? 1) * 0.9, browY: 0.98, brow: (f.brow ?? 0.026) * 1.35, spots: 1, mouthY: (f.mouthY ?? -0.46) + 0.03 });
+  }
+  return s;
+}
 const headAt = (o) => (d) => { let x = d.x * o.w, y = d.y * o.h, z = d.z * 0.96; if (d.y < 0) x *= 1 - o.jaw * Math.pow(-d.y, 1.4); x += Math.sign(d.x) * o.cheek * Math.abs(d.x) * Math.exp(-(((d.y + 0.32) / 0.34) ** 2)); return V(x, y, z); };
 
 function buildHead(who, spec, face) {
@@ -111,8 +134,9 @@ function buildHead(who, spec, face) {
   for (let i = 0; i < p.count; i++) { const u = uv.getX(i), v = uv.getY(i), a = u * Math.PI * 2, b = v * Math.PI, d = V(-Math.sin(a) * Math.sin(b), -Math.cos(b), -Math.cos(a) * Math.sin(b)); let x = d.x, y = d.y; if (d.z < 0) { const l = Math.hypot(x, y) || 1e-3; x = x / l * 0.985; y = y / l * 0.985; } uv.setXY(i, 0.5 + x / 2, 0.5 + y / 2); }
   const id = newId(), mskin = toon(skin);
   put(g, geo, toon('#ffffff', { map: fmap, emissive: '#ffffff', emissiveMap: glow, glow: face.shine ?? 0.12 }), { id });
-  const nose = put(g, who === 'khanna' ? egg(0.036, 0.034, 0.036) : who === 'dadi' ? egg(0.027, 0.036, 0.034) : egg(0.021, 0.029, 0.027), mskin, { id, ink: 0.7 });
-  nose.position.set(0, -0.105 * R, R * 0.95);
+  const nose = put(g, who === 'khanna' ? egg(0.036, 0.034, 0.036) : who === 'dadi' ? egg(0.027, 0.036, 0.034) : egg(0.021, 0.029, 0.027), spec.noseTint ? toon('#' + new THREE.Color(skin).lerp(new THREE.Color('#d8452f'), 0.2 * spec.noseTint).getHexString()) : mskin, { id: spec.noseTint ? newId() : id, ink: 0.7 });
+  nose.scale.set(spec.nose || 1, (spec.nose || 1) * (spec.noseLong || 1), spec.nose || 1);
+  nose.position.set(0, (spec.noseY ?? -0.105) * R, R * 0.95);
   for (const s of [-1, 1]) { const e = put(g, egg(0.022, 0.04, 0.03), mskin); e.position.set(s * R * (spec.head.w + 0.02), -0.02 * R, -0.01); e.rotation.y = s * 0.35; const i = put(g, egg(0.012, 0.024, 0.014), toon('#' + new THREE.Color(skin).multiplyScalar(0.7).getHexString()), { ink: 0.5 }); i.position.set(s * R * (spec.head.w + 0.085), -0.02 * R, 0.008); }
   // hair: a second skin that rises out of the head where there is hair
   const shell = (mask, col, thick = 0.1, tex = true, step = 0.05) => { const m = tex ? canvasMap(1024, 512, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); const dark = '#' + new THREE.Color(col).multiplyScalar(0.55).getHexString(), light = '#' + new THREE.Color(col).multiplyScalar(1.7).getHexString(); for (let i = 0; i < 130; i++) { const x = hash(i, 3) * w; c.strokeStyle = i % 5 ? dark : light; c.lineWidth = 1 + 2.5 * hash(i, 4); c.beginPath(); const y = hash(i, 5) * h * 0.7; c.moveTo(x, y); c.lineTo(x + (hash(i, 6) - 0.5) * 20, y + h * (0.12 + 0.3 * hash(i, 7))); c.stroke(); } }) : null;
@@ -123,7 +147,7 @@ function buildHead(who, spec, face) {
     for (const s of [-1, 1]) put(g, limb([at3(s * 0.1, 0.78, 0.6).multiplyScalar(1.05), at3(s * 0.62, 0.55, 0.66).multiplyScalar(1.07), at3(s * 0.9, 0.05, 0.45).multiplyScalar(1.09), at3(s * 0.94, -0.42, 0.36).multiplyScalar(1.07), at3(s * 0.8, -0.72, 0.4).multiplyScalar(1.08)], [0.006, 0.022, 0.018, 0.011, 0.003], { squash: [[s, 0, 0.4], 0.6] }), toon(col, { rim: 1.4 }));
     const swing = spec.swing || 0; put(g, limb([V(0, 0.02, -R * 0.95), V(0.03 + swing * 0.3, -0.12, -R * 1.25), V(0.07 + swing, -0.27, -R * 1.02), V(0.1 + swing * 1.4, -0.42, -R * 0.85)], [0.05, 0.052, 0.042, 0.014]), toon(col, { rim: 1.4 }));
     put(g, new THREE.TorusGeometry(0.046, 0.013, 10, 24), toon('#1f8f8a')).position.set(0.004, 0.005, -R * 1.02);
-    for (const s of [-1, 1]) put(g, egg(0.011, 0.02, 0.011), toon('#f0c94c'), { ink: 0.6 }).position.set(s * R * 1.07, -0.052, 0.012);
+    for (const s of [-1, 1]) put(g, egg(0.011, 0.02, 0.011), toon('#f0c94c'), { ink: 0.6 }).position.set(s * R * (spec.head.w + 0.07), -0.052, 0.012);
   }
   if (who === 'golu') {
     const col = '#241a1a'; shell((d) => (d.z > 0 ? d.y - (0.56 + 0.07 * Math.sin(d.x * 9 + 1) - 0.3 * d.x * d.x) + 0.3 * smooth(0.65, 0.95, Math.abs(d.x)) * (1 - d.z) : 0.3 + d.y), col, 0.12);
@@ -138,20 +162,20 @@ function buildHead(who, spec, face) {
     const rim = []; for (let i = 0; i <= 14; i++) { const a = lerp(-2.45, 2.45, i / 14), y = Math.cos(a), x = Math.sin(a), z = edge(V(0, y, 0)) + 0.12 * smooth(0.4, 1, y), r = Math.sqrt(Math.max(1 - z * z, 0)); rim.push(at(V(x * r, y * r, z)).multiplyScalar(R * 1.165)); if (y < -0.2) rim[i].x *= 1.12; }
     put(g, limb(rim, [0.012, 0.0135, 0.012], { n: 70, round: 10 }), toon('#6b2c56'));
     // round glasses
-    for (const s of [-1, 1]) { const t = put(g, new THREE.TorusGeometry(0.0485, 0.0045, 10, 40), toon('#5b4632'), { ink: 0.5 }); t.position.set(s * 0.063, 0.006, R * 0.985); t.rotation.y = s * 0.3; put(g, limb([V(s * 0.109, 0.012, R * 0.86), V(s * R * 1.05, 0.012, 0.02)], [0.004, 0.004]), toon('#5b4632'), { ink: 0.5 }); }
-    put(g, limb([V(-0.016, 0.014, R * 1.02), V(0, 0.02, R * 1.06), V(0.016, 0.014, R * 1.02)], [0.004, 0.004, 0.004]), toon('#5b4632'), { ink: 0.5 });
+    for (const s of [-1, 1]) { const t = put(g, new THREE.TorusGeometry(0.0485 * (R / 0.18) * (LOOK.people === 1 ? 1.16 : LOOK.people === 2 ? 0.86 : 1), 0.0045, 10, 40), toon('#5b4632'), { ink: 0.5 }); t.position.set(s * (LOOK.people ? (spec.face.eyeX * spec.head.w * R) : 0.063), LOOK.people ? spec.face.eyeY * spec.head.h * R - 0.003 : 0.006, R * (LOOK.people === 1 ? 0.965 : 0.985)); t.rotation.y = s * 0.3; put(g, limb([V(s * (LOOK.people ? spec.face.eyeX * spec.head.w * R + 0.045 * R / 0.18 : 0.109), LOOK.people ? spec.face.eyeY * spec.head.h * R : 0.012, R * 0.84), V(s * R * spec.head.w * 1.02, 0.012, 0.02)], [0.004, 0.004]), toon('#5b4632'), { ink: 0.5 }); }
+    put(g, limb([V(-0.016, 0.014 + (LOOK.people ? spec.face.eyeY * spec.head.h * R - 0.006 : 0), R * 1.02), V(0, 0.02 + (LOOK.people ? spec.face.eyeY * spec.head.h * R - 0.006 : 0), R * 1.05), V(0.016, 0.014 + (LOOK.people ? spec.face.eyeY * spec.head.h * R - 0.006 : 0), R * 1.02)], [0.004, 0.004, 0.004]), toon('#5b4632'), { ink: 0.5 });
   }
   if (who === 'khanna') {
     const col = '#3a3130'; shell((d) => { const low = lerp(-0.5, -0.08, smooth(-0.35, 0.3, d.z)); return Math.min(0.36 + 0.1 * Math.abs(d.x) - d.y, d.y - low, 0.26 - d.z); }, col, 0.09);
     for (const [x, k] of [[-0.2, 1], [0, 1.1], [0.22, 0.9]]) put(g, limb([at3(x - 0.5, 0.75, 0.1).multiplyScalar(1.01), at3(x * 0.6, 0.98, 0.16).multiplyScalar(1.05), at3(x + 0.5, 0.75, 0.2).multiplyScalar(1.015)], [0.003, 0.006 * k, 0.002], { round: 8 }), toon(col));
-    for (const s of [-1, 1]) put(g, limb([V(s * 0.002, -0.053, R * 1.0), V(s * 0.038, -0.066, R * 0.99), V(s * 0.078, -0.073, R * 0.87), V(s * 0.1, -0.05, R * 0.77)], [0.013, 0.019, 0.013, 0.003], { squash: [[0, 0, 1], 0.6] }), toon('#2c2322', { rim: 1.2 }), { id: 901 });
+    for (const s of [-1, 1]) put(g, limb([V(s * 0.002, -0.053, R * 1.0), V(s * 0.038, -0.066, R * 0.99), V(s * 0.078, -0.073, R * 0.87), V(s * 0.1, -0.05, R * 0.77)], [0.013, 0.019, 0.013, 0.003], { squash: [[0, 0, 1], 0.6] }), toon('#2c2322', { rim: 1.2 }), { id: 901 }).position.set(0, [0, -0.036, -0.034, -0.006][LOOK.people], [0, 0.002, 0.006, 0.004][LOOK.people]);
   }
   return g;
 }
 
 /** pose: { at: [x,y,z], yaw, lean: [forward, side], twist, look: [x,y,z] or turn: [yaw,pitch,roll], face, L: {to, dir, palm, hand, pole}, R: {...} } places are in the world */
 export function person(scene, who, pose) {
-  const spec = { ...CAST[who], swing: pose.swing || 0 }, g = new THREE.Group();
+  const spec = { ...styled(who), swing: pose.swing || 0 }, g = new THREE.Group();
   g.userData.actor = 1; g.position.set(...(pose.at || [0, 0, 0])); g.rotation.y = pose.yaw || 0; scene.add(g); g.updateMatrixWorld(true);
   const B = spec.body, y0 = B[0][0], y1 = B[B.length - 1][0], [lf, ls] = pose.lean || [0, 0], drop = pose.down || 0;
   const bend = (y) => { const k = clamp((y - spec.hipY * 0.8) / (y1 - spec.hipY * 0.8), 0, 1.2); return V(ls * k * k, y - drop * smooth(0, spec.hipY, y) - 0.35 * (lf * lf + ls * ls) * k * k, lf * k * k); };
@@ -172,14 +196,14 @@ export function person(scene, who, pose) {
     const a = pose[name] || {}, w = tw * 0.9, sx = s * spec.sh * 0.93, top = bend(B[4][0] + 0.02), sh = V(sx * Math.cos(w), 0, -sx * Math.sin(w)).add(top);
     let to = a.to ? g.worldToLocal(V(...a.to)) : sh.clone().add(V(s * 0.07, -(l1 + l2) * 0.93, 0.05)); const line = to.clone().sub(sh), d = Math.max(line.length(), 1e-3), k = Math.max(1, d / ((l1 + l2) * 0.985)), A = l1 * k, C = l2 * k, dn = line.clone().divideScalar(d);
     const m = (A * A - C * C + d * d) / (2 * d), hgt = Math.sqrt(Math.max(A * A - m * m, 0)), pole = V(...(a.pole || [s * 0.7, -0.7, -0.35])); pole.addScaledVector(dn, -pole.dot(dn)).normalize();
-    const el = sh.clone().addScaledVector(dn, m).addScaledVector(pole, hgt), r = spec.limb[0] < 0.2 ? 0.031 : who === 'khanna' ? 0.05 : 0.036;
+    const el = sh.clone().addScaledVector(dn, m).addScaledVector(pole, hgt), r = (spec.limb[0] < 0.2 ? 0.031 : who === 'khanna' ? 0.05 : 0.036) * (spec.thin || 1);
     const armId = newId(), inn = sh.clone().add(V(-s * 0.05, -0.02, 0)), P = (t) => (t < 0.5 ? sh.clone().lerp(el, t * 2) : el.clone().lerp(to, t * 2 - 1));
     put(g, limb([sh, P(0.25), P(0.44), P(0.56), P(0.75), to], [r, r * 0.95, r * 0.88, r * 0.82, r * 0.72, r * 0.62], { n: 40 }), toon(spec.skin), { id: armId });
     const e = who === 'neha' ? 0.74 : who === 'golu' ? 0.38 : who === 'dadi' ? 0.42 : 0.92, sl = [inn, sh, P(e * 0.35), P(Math.min(e * 0.7, 0.5)), P(e)], sr = r * 1.42;
     put(g, limb(sl, [sr * 0.9, sr * 1.08, sr, sr * 0.95, sr * (who === 'khanna' ? 0.8 : 1.0)], { n: 40 }), toon(spec.sleeve));
     if (who === 'khanna') put(g, limb([P(e - 0.04), P(e + 0.02)], [sr * 0.86, sr * 0.86], { n: 6 }), toon('#a9c6d6'));
     if (who === 'dadi') for (const q of [0.83, 0.88]) { const b = put(g, new THREE.TorusGeometry(r * 0.86, 0.006, 8, 28), toon(q > 0.85 ? '#d3343c' : '#f0c94c'), { ink: 0.5 }); b.position.copy(P(q)); b.quaternion.setFromUnitVectors(V(0, 0, 1), to.clone().sub(el).normalize()); }
-    const h = hand(spec.skin, a.hand || 'relax', -s, { id: armId, k: who === 'golu' ? 0.86 : who === 'khanna' ? 1.16 : 1 }), fore = to.clone().sub(el).normalize(), un = (q) => V(...q).applyQuaternion(g.quaternion.clone().invert()).toArray();
+    const h = hand(spec.skin, a.hand || 'relax', -s, { id: armId, k: (who === 'golu' ? 0.86 : who === 'khanna' ? 1.16 : 1) * (spec.handK || 1) }), fore = to.clone().sub(el).normalize(), un = (q) => V(...q).applyQuaternion(g.quaternion.clone().invert()).toArray();
     h.position.copy(to).addScaledVector(a.dir ? V(...un(a.dir)).normalize() : fore, -0.004); aim(h, a.dir ? un(a.dir) : fore.toArray(), a.palm ? un(a.palm) : [-s * 0.9, 0, 0.3]); g.add(h);
   }
   // things that lie on the body

@@ -19,7 +19,8 @@ const ramp = (() => {
   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 })();
-export const LOOK = { noir: false }; // in the ink look red belongs to danger only: other red things turn grey
+export const LOOK = { noir: false, people: 0 }; // people: 0 first design, 1 to 3 other ways to draw the same cast
+export const LINE = { value: new THREE.Color(0.012, 0.006, 0.012) }; // // in the ink look red belongs to danger only: other red things turn grey
 export const RIM = { value: new THREE.Color(0, 0, 0) };
 export function toon(color, { map = null, side = THREE.FrontSide, emissive = null, glow = 1, emissiveMap = null, rim = 1, ...more } = {}) {
   const m = new THREE.MeshToonMaterial({ color, map, side, gradientMap: ramp, ...more });
@@ -141,7 +142,7 @@ export function openPicture(canvas, W, H, SS = 2) {
       for (int i = 0; i < 18; i++) { float k = (float(i) + 0.5) / 18.0, a = spin + float(i) * 2.4; vec2 o = vec2(cos(a), sin(a)) * k * 0.24 / (-p.z * uTan) * 0.5; vec3 d = at(vUv + o) - p; float l = length(d);
         s += max(dot(d / max(l, 1e-4), n) - 0.12, 0.0) * smoothstep(0.34, 0.05, l); }
       gl_FragColor = vec4(vec3(clamp(1.0 - 2.0 * s / 18.0, 0.0, 1.0)), 1.0); }`);
-  const INK = quad({ tC: { value: null }, tN: { value: null }, tI: { value: null }, tA: { value: null }, uPx: { value: px }, uR: { value: 1.9 * SS * W / 1080 }, uLine: { value: new THREE.Color(0.012, 0.006, 0.012) }, uApx: { value: new THREE.Vector2(1 / W, 1 / H) } }, `
+  const INK = quad({ tC: { value: null }, tN: { value: null }, tI: { value: null }, tA: { value: null }, uPx: { value: px }, uR: { value: 1.9 * SS * W / 1080 * (LOOK.people === 3 ? 1.3 : LOOK.people === 2 ? 0.8 : 1) }, uLine: LINE, uApx: { value: new THREE.Vector2(1 / W, 1 / H) } }, `
     uniform sampler2D tC, tN, tI, tA; uniform vec2 uPx, uApx; uniform float uR; uniform vec3 uLine; varying vec2 vUv;
     float ring(float r, vec4 i0, vec4 n0) { float s = 0.0; for (int k = 0; k < 12; k++) { float a = float(k) * 0.5236; vec2 o = vec2(cos(a), sin(a)) * r * uPx; vec4 i = texture2D(tI, vUv + o), n = texture2D(tN, vUv + o);
         float e = 0.0; if (abs(i.r - i0.r) > 0.5) e = max(i.b, i0.b); else { vec2 o2 = -o; float zb = texture2D(tI, vUv + o2).g; if (abs(i.g + zb - 2.0 * i0.g) > 0.035 * i0.g) e = i0.b;

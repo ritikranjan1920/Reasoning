@@ -14,6 +14,10 @@ const scared = { open: 1.12, size: 1.08, pupil: 0.8, brow: [0.9, -0.5] };
 const Q1 = ['GATE KHOLOGE', 'YA WAIT?'], Q2 = ['GATE', 'WAIT'];
 
 export const SHOTS = [
+{ id: 'cast', bare: 1, make(s) { lift(s, { hide: ['front', 'gate', 'left', 'right'], building: false, lamp: 0.9 }); lamp(s, 0.8); { const f = new THREE.DirectionalLight('#fff2df', 1.5); f.position.set(-0.8, 1.6, 3); s.add(f); }
+  person(s, 'dadi', { at: [-0.6, 0, 0.12], yaw: 0.2, look: [-0.3, 1.2, 3], face: { mouth: 'flat', bend: -0.05, brow: [0.3, 0] } }); person(s, 'neha', { at: [-0.18, 0, 0.0], yaw: 0.05, look: [0, 1.3, 3], face: { mouth: 'talk', mw: 0.9, brow: [0.2, 0.2] } });
+  person(s, 'golu', { at: [0.2, 0, 0.3], yaw: -0.1, look: [0.1, 1.2, 3], face: { mouth: 'grin', brow: [0.3, 0.4] }, R: { to: [0.02, 0.98, 0.45], hand: 'open', dir: [-0.2, 1, 0.1], palm: [0, 0, 1] } }); person(s, 'khanna', { at: [0.6, 0, 0.05], yaw: -0.2, look: [0.3, 1.4, 3], face: { mouth: 'grin', mw: 0.8, brow: [-0.3, 0.5] } });
+  return { eye: [0, 1.12, 3.75], look: [0, 0.98, 0], fov: 38 }; } },
 { id: '01-lift-ruk-gayi', who: 'Golu', say: 'Didi, lift ruk gayi!', box: Q1, make(s) {
   lift(s, { hide: ['front', 'gate'], building: false, lamp: 0.8 }); lamp(s, 0.95, '#f3f0c0');
   person(s, 'dadi', { at: [-0.5, 0, -0.32], yaw: 0.35, lean: [0.03, 0.05], look: [0.1, 1.9, 1.6], face: { ...scared, mouth: 'o', sweat: 1, iris: [0, 0.5] }, L: { to: [-0.32, 1.0, 0.0], hand: 'claw', dir: [0.3, 0.9, 0.2], palm: [0, 0, -1] }, R: { to: [-0.7, 0.96, -0.6], hand: 'grip' } });
@@ -143,7 +147,7 @@ export function start(canvas, W, H, SS) {
   return (id) => {
     const s = new THREE.Scene(), o = SHOTS.find((x) => x.id === id), v = o.make(s), cam = new THREE.PerspectiveCamera(v.fov, W / H, 0.03, 60);
     cam.position.set(...v.eye); cam.lookAt(...v.look); cam.rotateZ(v.roll || 0); cam.updateMatrixWorld(); draw(s, cam, { ...v, style: LOOK.noir ? 3 : 0 });
-    c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H); const clean = flat.toDataURL('image/png'); words(c, W, H, o, v); const full = flat.toDataURL('image/png');
+    c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H); const clean = flat.toDataURL('image/png'); if (!o.bare) words(c, W, H, o, v); const full = flat.toDataURL('image/png');
     s.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); [m.material].flat().forEach((q) => { q.map?.dispose(); q.emissiveMap?.dispose(); q.dispose(); }); } if (m.isLight) m.dispose?.(); }); return { clean, full };
   };
 }
