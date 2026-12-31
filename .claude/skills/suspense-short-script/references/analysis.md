@@ -30,9 +30,11 @@ A good tension line rises, drops after the false climax, and jumps at the reveal
 | Second meaning | 10 | At least one early line changes meaning at the end |
 | Facts and safety | 10 | True, sourced, and the safe choice wins |
 | Dialogue | 5 | Short, spoken, each person different |
-| Length | 5 | Within 10 percent of the target |
+| Length | 5 | 60 seconds, or 70 to 80 where every extra beat changes the belief and a cliffhanger closes it. A long script that only explains loses all 5 |
 
 The score is your judgement as an editor. It does not predict views; say that once, briefly.
+
+**Too short is a fault too.** If the false climax and the reveal are pressed together, or the belief is planted in one line only, say that the script deserves 70 to 80 seconds and name the beat to add. If a long script has a beat that can be removed without changing what the viewer believes, name the beat to cut.
 
 ## 4. What to hand over
 - One line: the verdict and the score.

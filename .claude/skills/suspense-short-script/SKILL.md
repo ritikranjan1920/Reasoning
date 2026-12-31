@@ -1,6 +1,6 @@
 ---
 name: suspense-short-script
-description: Writes and analyses scripts for Hinglish suspense Shorts, about 1 minute long, with family characters, a two-choice question, a real safety lesson and a twist nobody sees coming. Use it whenever the user gives a topic, title or idea for a suspense, horror, thriller or safety story Short or Reel ("script for lift ruk gayi", "raat ko gas ki smell wali story", "1 minute script", "iska script likho"), and whenever they paste or point to a script and ask to check, analyse, score, fix, shorten or add suspense to it, or say the suspense is dying, the twist is too early or the ending is weak. Also use it to pull the story formula out of a reference Short. Use it even if they never say "skill". Not for news explainers, motivational talk or product ads.
+description: Writes and analyses scripts for Hinglish suspense Shorts, about 60 seconds long (70 to 80 when the suspense earns it), with family characters, a two-choice question, a real safety lesson and a twist nobody sees coming. Use it whenever the user gives a topic, title or idea for a suspense, horror, thriller or safety story Short or Reel ("script for lift ruk gayi", "raat ko gas ki smell wali story", "1 minute script", "iska script likho"), and whenever they paste or point to a script and ask to check, analyse, score, fix, shorten or add suspense to it, or say the suspense is dying, the twist is too early or the ending is weak. Also use it to pull the story formula out of a reference Short. Use it even if they never say "skill". Not for news explainers, motivational talk or product ads.
 ---
 
 # Suspense Short script
@@ -16,7 +16,16 @@ A viewer keeps watching because they believe something, and the ending proves it
 
 Everything before the reveal has to feed the belief. That includes things that are not dialogue: scary music, a "???" speaker name, grey skin, a red filter, an "is he real?" caption, a title or thumbnail that says too much. Each of these tells the viewer the answer early, and then the twist only confirms what they knew. This is the mistake that costs the most, and it is easy to make, because spooky decoration feels like suspense while you write it. Suspense is the opposite: the viewer relaxes, and is wrong.
 
-The reveal belongs in the last 10 to 15 percent (after about 0:52 in a 60 second Short).
+The reveal belongs in the last 10 to 15 percent (after about 0:52 in a 60 second Short). With a cliffhanger after it, it may come a little earlier, at about 80 percent, because the last seconds then open a new question.
+
+## How long: 60 seconds, or 70 to 80
+
+Start from 60. Go to 70 to 80 only when the story has more suspense to build, not more to explain. A longer script has earned its seconds when both are true:
+
+- **The extra beat changes what the viewer believes or fears.** A second sign that seems to prove the belief, a clue the child notices and the adults wave away, a choice that gets harder. A beat that repeats the same fear, or explains, is cut instead.
+- **It ends on a cliffhanger:** after the reveal one new, bigger question opens, in one line or one picture, and the Short stops there. ("Chautha floor band hai" is the reveal. The lift starting to move up by itself, to 4, is the cliffhanger.) The story's own question must still be answered, or viewers feel cheated. The new question belongs to the next story.
+
+Where to put the time: 5 to 8 seconds more in the calm before the reveal or in the planting of the belief, 5 to 8 seconds for the cliffhanger. The hook does not get longer. About 145 to 170 spoken words with 10 to 13 seconds of action. If the user names a length, theirs wins. Say in one line which length you chose and why.
 
 `references/example-lift.md` shows the same story with the secret leaked and then repaired. Read it before your first script in a conversation.
 
@@ -25,7 +34,7 @@ The reveal belongs in the last 10 to 15 percent (after about 0:52 in a 60 second
 1. **Find the everyday fear in the topic** and a choice with two answers that both sound sensible ("Gate khologe ya wait?"). If one answer is obviously stupid, viewers feel nothing. If the user gave a title, keep its idea, and fix its Hindi if it sounds wrong, saying so.
 2. **Check the safety facts first**, with a web search, because the solution comes from them and people may copy what they see. Prefer official or expert sources. If you find no official Indian source, say so and do not credit the advice to one. Do not invent numbers, laws or helplines. For a phone number on screen use a dummy such as 98XX0 114XX, except for real public helplines you have verified (112 and the like).
 3. **Write belief and secret**, then the double-meaning lines: one or two things said early that sound kind or normal, and turn frightening after the reveal ("Main yahin upar rehta hoon"). This is what makes people watch again.
-4. **Build the beats** (times for 60 seconds, stretch for other lengths):
+4. **Build the beats** (times for 60 seconds; for 70 to 80 see above):
 
    | Time | Beat | Its job |
    |---|---|---|
@@ -37,16 +46,17 @@ The reveal belongs in the last 10 to 15 percent (after about 0:52 in a 60 second
    | 0:42-0:52 | Calm | The right choice was made. Thank-yous. Smiles |
    | 0:52-0:58 | Reveal | One plain sentence from somebody who does not know it is frightening. No explanation after it |
    | 0:58-1:01 | Last image | A line from earlier comes back with its new meaning. Black |
+   | (+5 to 8 s) | Cliffhanger, longer scripts only | One new question, shown and not explained. Cut in the middle of the movement |
 
    The order matters more than the exact seconds. The false climax is what lets the real one land.
 5. **Write the dialogue.** Natural spoken Hinglish in Latin letters. Lines of 12 words or fewer, because captions and lip movement need short lines. Everybody talks like themselves: a child blurts, an uncle boasts, Dadi blesses. One small joke is welcome after the false climax. Do not describe in words what the picture already shows.
 6. **Measure it** with the checker and fix what it flags:
 
    ```bash
-   python3 scripts/check_script.py script.md --target 60 --action 11 --reveal 0:54 --secret "koi nahi rehta,chhe mahine,khaali"
+   python3 scripts/check_script.py script.md --target 60-80 --action 11 --reveal 0:54 --secret "koi nahi rehta,chhe mahine,khaali"
    ```
    Write the length line from what the checker prints, not from a guess.
-   `--secret` takes words that would give the answer away; it finds them if they come before the reveal. `--action` is seconds without speech. No shell available? Count the spoken words: about 125 for a 60 second Short with 10 seconds of action.
+   `--secret` takes words that would give the answer away; it finds them if they come before the reveal. `--target` takes one length (60) or a range (60-80). `--action` is seconds without speech. No shell available? Count the spoken words: about 125 for a 60 second Short with 10 seconds of action, about 160 for 75.
 7. **Read it once as a stranger** who sees only one row at a time. After each row ask what they believe now. If the secret crosses their mind before the reveal, change that row.
 
 ### What to hand over
@@ -58,6 +68,7 @@ Use this shape, so scripts can be compared and the frames can be drawn straight 
 Length: about N seconds (N spoken words + N seconds of action)
 Belief: ... / Secret: ...          (one line each)
 Question on screen: `... ya ...?`
+Cliffhanger: ...                   (only if there is one)
 
 | Time | On screen | Dialogue |     (12 to 16 rows; **Name:** line; <br> between speakers)
 

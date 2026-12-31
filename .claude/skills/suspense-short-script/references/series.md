@@ -16,4 +16,4 @@ Others as the story needs. Not everybody has to be in every story.
 - **Sirf Laal** (black and white, only danger is red): a second at the false climax, and the last shot. Never when the helper arrives: it warns the viewer.
 - **CCTV:** a camera angle that may be used now and then, in some videos. Never to give the answer. The idea "Camera mein haath kahan hai?" is saved for a later episode.
 
-**What the user has said:** do not kill the suspense; let people truly believe the helper is helping; the truth comes at the very end; special looks are for a few shots, not for every video.
+**What the user has said:** do not kill the suspense; let people truly believe the helper is helping; the truth comes at the very end; special looks are for a few shots, not for every video; a script may run 70 to 80 seconds when there is enough suspense to build and a cliffhanger.
