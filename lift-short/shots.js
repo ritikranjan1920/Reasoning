@@ -3,15 +3,15 @@ import { LOOK, THREE, V, toon, openPicture, RIM, put, box, limb, hash, canvasMap
 import { person, hand, aim } from './engine/people.js';
 import { lift, sweets, laddoo, phone, torch, beam, helpline, led } from './engine/set.js';
 
-const spot = (s, from, to, col, power, angle, { soft = 0.35, shadow = true, reach = 0 } = {}) => { const l = new THREE.SpotLight(col, power, reach, angle, soft, 0.9); l.position.set(...from); l.target.position.set(...to); l.castShadow = shadow; l.shadow.mapSize.set(2048, 2048); l.shadow.camera.near = 0.05; l.shadow.bias = -0.0008; l.shadow.normalBias = 0.012; s.add(l, l.target); return l; };
-const lamp = (s, k = 1, col = '#fff0d8') => { spot(s, [0.05, 2.17, 0.12], [0, 0, 0.1], col, 9 * k, 1.35, { soft: 0.2 }); const f = new THREE.PointLight(col, 1.5 * k, 0, 1); f.position.set(0, 1.75, 0.75); s.add(f); s.add(new THREE.HemisphereLight('#bcd6e8', '#8a6a5a', 0.62 * k)); RIM.value.set(0.2, 0.34, 0.4).multiplyScalar(k); };
-const night = (s, k = 1) => { s.add(new THREE.HemisphereLight('#4a62b8', '#241c3a', 0.62 * k)); RIM.value.set(0.16, 0.34, 0.8).multiplyScalar(k); };
+export const spot = (s, from, to, col, power, angle, { soft = 0.35, shadow = true, reach = 0 } = {}) => { const l = new THREE.SpotLight(col, power, reach, angle, soft, 0.9); l.position.set(...from); l.target.position.set(...to); l.castShadow = shadow; l.shadow.mapSize.set(2048, 2048); l.shadow.camera.near = 0.05; l.shadow.bias = -0.0008; l.shadow.normalBias = 0.012; s.add(l, l.target); return l; };
+export const lamp = (s, k = 1, col = '#fff0d8') => { spot(s, [0.05, 2.17, 0.12], [0, 0, 0.1], col, 9 * k, 1.35, { soft: 0.2 }); const f = new THREE.PointLight(col, 1.5 * k, 0, 1); f.position.set(0, 1.75, 0.75); s.add(f); s.add(new THREE.HemisphereLight('#bcd6e8', '#8a6a5a', 0.62 * k)); RIM.value.set(0.2, 0.34, 0.4).multiplyScalar(k); };
+export const night = (s, k = 1) => { s.add(new THREE.HemisphereLight('#4a62b8', '#241c3a', 0.62 * k)); RIM.value.set(0.16, 0.34, 0.8).multiplyScalar(k); };
 const at = (g, o, p, r = [0, 0, 0]) => { o.position.set(...p); o.rotation.set(...r); return o; };
-const boxOf = (s, p, r, flat = 1) => { const g = new THREE.Group(); s.add(g); at(s, g, p, r); sweets(g, { flat }); return g; };
+export const boxOf = (s, p, r, flat = 1) => { const g = new THREE.Group(); s.add(g); at(s, g, p, r); sweets(g, { flat }); return g; };
 /** the arm that nobody knows: from above or behind, grey and too long */
-export const stranger = (s, pts, dir, palm, kind = 'reach', side = 1, k = 1.35) => { const g = new THREE.Group(); g.userData.actor = 1; s.add(g); const skin = '#8d9a94', n = pts.length, e = V(...pts[n - 1]); put(g, limb([V(...pts[n - 2]).lerp(e, 0.3), e], [0.036, 0.028]), toon(skin, { rim: 1.5 }), { id: 990 }); put(g, limb(pts.slice(0, n - 1).concat([V(...pts[n - 2]).lerp(e, 0.45).toArray()]), [0.075, 0.066, 0.058]), toon('#2a2d3a', { rim: 1.6 })); const h = hand(skin, kind, side, { k, thin: 0.84, long: 1.3, nail: '#3d3a33', id: 990 }); h.position.copy(e); aim(h, dir, palm); g.add(h); return g; };
-const scared = { open: 1.12, size: 1.08, pupil: 0.8, brow: [0.9, -0.5] };
-const Q1 = ['GATE KHOLOGE', 'YA WAIT?'], Q2 = ['GATE', 'WAIT'];
+export const stranger = (s, pts, dir, palm, kind = 'reach', side = 1, k = 1.35, { skin = '#8d9a94', sleeve = '#2a2d3a', nail = '#3d3a33', thin = 0.84, long = 1.3 } = {}) => { const g = new THREE.Group(); g.userData.actor = 1; s.add(g); const n = pts.length, e = V(...pts[n - 1]); put(g, limb([V(...pts[n - 2]).lerp(e, 0.3), e], [0.036, 0.028]), toon(skin, { rim: 1.5 }), { id: 990 }); put(g, limb(pts.slice(0, n - 1).concat([V(...pts[n - 2]).lerp(e, 0.45).toArray()]), [0.075, 0.066, 0.058]), toon(sleeve, { rim: 1.6 })); const h = hand(skin, kind, side, { k, thin, long, nail, id: 990 }); h.position.copy(e); aim(h, dir, palm); g.add(h); return g; };
+export const scared = { open: 1.12, size: 1.08, pupil: 0.8, brow: [0.9, -0.5] };
+export const Q1 = ['GATE KHOLOGE', 'YA WAIT?'], Q2 = ['GATE', 'WAIT'];
 
 export const SHOTS = [
 { id: 'cast', bare: 1, make(s) { lift(s, { hide: ['front', 'gate', 'left', 'right'], building: false, lamp: 0.9 }); lamp(s, 0.8); { const f = new THREE.DirectionalLight('#fff2df', 1.5); f.position.set(-0.8, 1.6, 3); s.add(f); }
@@ -127,17 +127,23 @@ export const SHOTS = [
 ];
 
 // ---------------------------------------------------------------- words on the picture
-const COL = { Golu: '#5cc0ff', Khanna: '#ff8a8a', Neha: '#ffc93c', Dadi: '#d3b8ff', '???': '#b8c4c0' };
+const COL = { Bhaiya: '#8fe0a0', Mechanic: '#9fb7ff', Golu: '#5cc0ff', Khanna: '#ff8a8a', Neha: '#ffc93c', Dadi: '#d3b8ff', '???': '#b8c4c0' };
 export function words(c, W, H, o) {
   const k = W / 1080; c.save(); c.scale(k, k); const h = H / k; c.textBaseline = 'middle'; c.lineJoin = 'round';
   const round = (x, y, w, hh, r) => { c.beginPath(); c.roundRect(x, y, w, hh, r); };
+  if (o.list) { const w = 800, x = 540 - w / 2, y = 180, hh = 92 * o.list.length + 40; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 30; round(x, y, w, hh, 26); c.fillStyle = '#14100f'; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 7; c.strokeStyle = '#b9bfc2'; c.stroke(); o.list.forEach((l, i) => { const ly = y + 66 + i * 92; c.beginPath(); c.arc(x + 62, ly, 31, 0, 7); c.fillStyle = '#d7301f'; c.fill(); c.font = '800 44px Poppins'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(i + 1, x + 62, ly + 3); c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(l, x + 116, ly + 3); c.lineWidth = 12; c.lineCap = 'round'; c.strokeStyle = '#7dff9b'; c.beginPath(); c.moveTo(x + w - 86, ly); c.lineTo(x + w - 69, ly + 18); c.lineTo(x + w - 38, ly - 20); c.stroke(); }); }
   // the question sits on the lift's own floor display
+  if (!o.list) {
   const done = o.box.length === 2 && o.box[0] === 'GATE', bw = done ? 640 : 760, bh = 172, x = 540 - bw / 2, y = 190;
   c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 30; c.shadowOffsetY = 10; round(x, y, bw, bh, 26); c.fillStyle = '#14100f'; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 7; c.strokeStyle = '#b9bfc2'; c.stroke();
-  round(x + 20, y + 20, 206, bh - 40, 14); c.fillStyle = '#260b09'; c.fill(); led(c, '3-4', x + 123, y + bh / 2, 17, '#ff3f2c');
+  round(x + 20, y + 20, 206, bh - 40, 14); c.fillStyle = '#260b09'; c.fill(); led(c, o.floor || '3-4', x + 123, y + bh / 2, 17, '#ff3f2c');
   const tx = x + 256; c.textAlign = 'left';
   if (!done) { c.font = '800 60px Poppins'; c.fillStyle = '#fff'; c.fillText(o.box[0], tx, y + 56); c.fillStyle = LOOK.noir ? '#ff4634' : '#ffc93c'; c.fillText(o.box[1], tx, y + 122); }
   else { c.font = '800 60px Poppins'; c.fillStyle = '#8d8a88'; c.fillText('GATE', tx, y + 56); c.fillStyle = LOOK.noir ? '#fff' : '#7dff9b'; c.fillText('WAIT', tx, y + 122); c.lineWidth = 15; c.lineCap = 'round'; c.strokeStyle = '#ff4b3a'; c.beginPath(); c.moveTo(tx + 262, y + 34); c.lineTo(tx + 304, y + 76); c.moveTo(tx + 304, y + 34); c.lineTo(tx + 262, y + 76); c.stroke(); c.strokeStyle = LOOK.noir ? '#fff' : '#7dff9b'; c.beginPath(); c.moveTo(tx + 258, y + 122); c.lineTo(tx + 276, y + 142); c.lineTo(tx + 312, y + 98); c.stroke(); }
+  }
+  const y = 190, bh = 172;
+  // a lesson, one step at a time, on a strip under the display; or all four, ticked
+  if (o.card) { c.font = '800 48px Poppins'; const w = c.measureText(o.card[1]).width + 150, cx = 540 - w / 2, cy = y + bh + 24; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 22; round(cx, cy, w, 92, 22); c.fillStyle = '#fff7e2'; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 6; c.strokeStyle = '#14100f'; c.stroke(); c.beginPath(); c.arc(cx + 56, cy + 46, 31, 0, 7); c.fillStyle = '#d7301f'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(o.card[0], cx + 56, cy + 49); c.textAlign = 'left'; c.fillStyle = '#17110f'; c.fillText(o.card[1], cx + 106, cy + 49); }
   if (o.fx) { c.save(); c.translate(o.fxAt?.[0] ?? 500, o.fxAt?.[1] ?? 690); c.rotate(-0.13); c.textAlign = 'center'; c.font = '800 138px Poppins'; c.lineWidth = 38; c.strokeStyle = '#1a0a0a'; c.strokeText(o.fx, 0, 0); c.lineWidth = 16; c.strokeStyle = '#fff'; c.strokeText(o.fx, 0, 0); const g = c.createLinearGradient(0, -70, 0, 70); g.addColorStop(0, LOOK.noir ? '#ff4a3a' : '#ffe04a'); g.addColorStop(1, LOOK.noir ? '#c3140c' : '#ff5a2a'); c.fillStyle = g; c.fillText(o.fx, 0, 0); c.restore(); }
   if (o.upto === 0) return c.restore();
   // who speaks, and what
@@ -154,13 +160,16 @@ export function camera(c, W, H, { clock = '00:07:34', rec = true, say = '' } = {
 }
 function speed(c, W, H, n) { c.save(); c.translate(W / 2, H * 0.46); for (let i = 0; i < 90; i++) { const a = hash(i, 5) * 6.283, r0 = W * (0.62 + 0.35 * hash(i, 6)), w = 0.006 + 0.014 * hash(i, 7); c.fillStyle = `rgba(255,255,255,${0.16 + 0.3 * hash(i, 8)})`; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a - w) * H, Math.sin(a - w) * H); c.lineTo(Math.cos(a + w) * H, Math.sin(a + w) * H); c.fill(); } c.restore(); }
 
-export function start(canvas, W, H, SS) {
+export function start(canvas, W, H, SS, list = SHOTS) {
   const draw = openPicture(canvas, W, H, SS), flat = document.createElement('canvas'); flat.width = W; flat.height = H; const c = flat.getContext('2d');
   const all = LOOK.noir;
   return (id) => {
-    const s = new THREE.Scene(), o = SHOTS.find((x) => x.id === id); LOOK.noir = all || o.look === 'laal'; const v = o.make(s), cam = new THREE.PerspectiveCamera(v.fov, W / H, 0.03, 60);
+    const s = new THREE.Scene(), o = list.find((x) => x.id === id); LOOK.noir = all || o.look === 'laal'; const v = o.make(s), cam = new THREE.PerspectiveCamera(v.fov, W / H, 0.03, 60);
     cam.position.set(...v.eye); cam.lookAt(...v.look); cam.rotateZ(v.roll || 0); cam.updateMatrixWorld(); draw(s, cam, { ...v, style: o.look === 'cctv' ? 4 : LOOK.noir ? 3 : 0 });
-    c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H); const clean = flat.toDataURL('image/png'); if (o.note) camera(c, W, H, o.note); else if (!o.bare) words(c, W, H, o, v); const full = flat.toDataURL('image/png');
+    c.drawImage(canvas, 0, 0); if (v.shake === 2) speed(c, W, H);
+    if (v.up) { c.save(); for (let i = 0; i < 26; i++) { const x = W * (0.40 + 0.58 * hash(i, 5)), y = H * (0.60 + 0.34 * hash(i, 6)), l = H * (0.05 + 0.13 * hash(i, 7)), g = c.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x, y, W * 0.0045, l); } c.restore(); }
+    if (v.marks) { const k = W / 1080, x = 745 * k, y = 1265 * k; c.save(); c.translate(x, y); c.scale(k, k); c.beginPath(); for (const [a, b] of [[0, -105], [58, -42], [22, -42], [22, 42], [58, 42], [0, 105], [-58, 42], [-22, 42], [-22, -42], [-58, -42]]) c.lineTo(a, b); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 22; c.strokeStyle = '#17110f'; c.stroke(); c.fillStyle = '#ffc93c'; c.fill(); c.restore(); }
+    if (o.breeze) { const k = W / 1080; c.save(); c.scale(k, k); c.lineCap = 'round'; for (const [x, y, w, q] of [[30, 590, 260, 1], [90, 530, 170, 0.8], [330, 640, 190, 0.7], [760, 1040, 200, 0.7]]) { c.strokeStyle = `rgba(255,255,255,${0.75 * q})`; c.lineWidth = 9 * q; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + w * 0.35, y - 34, x + w * 0.6, y + 34, x + w, y - 6); c.bezierCurveTo(x + w + 60, y - 30, x + w + 48, y - 84, x + w + 12, y - 62); c.stroke(); } c.restore(); } const clean = flat.toDataURL('image/png'); if (o.note) camera(c, W, H, o.note); else if (!o.bare) words(c, W, H, o, v); const full = flat.toDataURL('image/png');
     s.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); [m.material].flat().forEach((q) => { q.map?.dispose(); q.emissiveMap?.dispose(); q.dispose(); }); } if (m.isLight) m.dispose?.(); }); return { clean, full };
   };
 }

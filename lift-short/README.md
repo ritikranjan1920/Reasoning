@@ -12,6 +12,7 @@ Vertical (1080x1920) animated Short in toon 3D. Characters, lift and hand are al
 - `frames/styles/`: six looks of the same moment (`all-styles.jpg`). `styles.py` makes the sheet; the looks are in `STYLE` in `engine/toon.js`.
 - `frames/characters/`: four ways to draw the same cast. Draw any frame with `--people=1`, `2` or `3` (designs A, B, C).
 - `frames/gol-matol/`: **the chosen version**: Gol-Matol cast, with the red and camera looks on suspense shots only (now the default when you render).
+- `frames/education/`: **the current story**, 21 frames of `../stories/lift-education.md`. Staged in `education.js`; draw with `node render.mjs --story=education`.
 
 ```bash
 npm install
