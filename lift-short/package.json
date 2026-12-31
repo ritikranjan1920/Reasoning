@@ -1,1 +1,1 @@
-{ "name": "lift-short", "private": true, "type": "module", "scripts": { "frames": "node render.mjs" }, "dependencies": { "three": "0.185.1" } }
+{ "name": "lift-short", "private": true, "type": "module", "scripts": { "frames": "node render.mjs", "check": "node render.mjs 01 --story=education --size=540x960 --out=check", "film": "node make-film.mjs edu" }, "dependencies": { "playwright": "1.63.0", "three": "0.185.1" } }

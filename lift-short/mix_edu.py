@@ -9,7 +9,7 @@ L = [('Golu','golu',.11,2.12,'01',.7,0,''),('Khanna','khanna',0,3.1,'02',.35,0,'
  ('Khanna','khanna',3.42,5.15,'12',.3,1,''),('Neha','neha',12.79,13.95,'13',.25,3,''),('Khanna','khanna',5.35,6.92,'14',1.6,-3,''),('Neha','neha',14.3,16.64,'15',.8,0,''),('Bhaiya','bhaiya2',6.55,8.5,'16',.3,0,'above'),
  ('Mechanic','mechanic',2.6,6.2,'17',.75,0,'phone'),('Neha','neha',16.7,19.7,'17',.25,0,''),('Mechanic','mechanic',6.6,11.07,'18',.35,0,'phone'),('Golu','golu',6.7,8.8,'19',1.5,-1,''),('Golu','golu',9.02,11.07,'20',.9,-3,''),('Bhaiya','bhaiya2',8.78,10.76,'21',1.5,0,'close')]
 LEAD = {'05':.85,'09':.95,'10':.5,'14':.75,'17':.5,'19':1.15,'20':.55,'21':1.25}  # seconds of picture before the first word
-WORDS = {k: [[w, float(a), float(b)] for w, a, b in (x.split() for x in v.split('|'))] for k, v in json.load(open('voices/words.json')).items()}
+WORDS = {k: [[w, float(a), float(b)] for w, a, b in (x.split() for x in v.split('|'))] for k, v in json.load(open('voices/words.json', encoding='utf-8')).items()}
 raw = {}
 def load(f):
     if f not in raw: raw[f] = np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'voices/{f}.mp3','-ac','1','-ar',str(R),'-f','f32le','-'],capture_output=True).stdout, np.float32).astype(float)

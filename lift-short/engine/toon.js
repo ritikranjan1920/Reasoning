@@ -131,7 +131,7 @@ const FLAT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const quad = (uniforms, fragmentShader) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms, fragmentShader, vertexShader: FLAT, depthTest: false, depthWrite: false }));
 
 export function openPicture(canvas, W, H, SS = 2) {
-  const renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ powerPreference: "high-performance", canvas, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;

@@ -21,4 +21,4 @@ npm install
 node render.mjs                        # all frames as PNG
 node render.mjs 10,12 --size=540x960   # some frames, small
 ```
-Needs Playwright with Chromium, and the Poppins fonts in `../promo/fonts`.
+`node make-film.mjs edu` makes the whole film in `out/` (sound, pictures, joining, checks). Setup on a new computer, graphics card: `START-HERE.md`. The Poppins fonts are read from `../promo/fonts`.
