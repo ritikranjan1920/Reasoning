@@ -1,6 +1,6 @@
 ---
 name: suspense-short-script
-description: Writes and analyses scripts for Hinglish suspense Shorts, about 60 seconds long (70 to 80 when the suspense earns it), with family characters, a two-choice question, a real safety lesson and a twist nobody sees coming. Use it whenever the user gives a topic, title or idea for a suspense, horror, thriller or safety story Short or Reel ("script for lift ruk gayi", "raat ko gas ki smell wali story", "1 minute script", "iska script likho"), and whenever they paste or point to a script and ask to check, analyse, score, fix, shorten or add suspense to it, or say the suspense is dying, the twist is too early or the ending is weak. Also use it to pull the story formula out of a reference Short. Use it even if they never say "skill". Not for news explainers, motivational talk or product ads.
+description: Writes and analyses scripts for Hinglish suspense Shorts, about 60 seconds long (70 to 80 when the suspense earns it), with family characters, a two-choice question, a real safety lesson (or a full educational mode for YouTube's Education category) and a twist nobody sees coming. Use it whenever the user gives a topic, title or idea for a suspense, horror, thriller or safety story Short or Reel ("script for lift ruk gayi", "raat ko gas ki smell wali story", "1 minute script", "iska script likho"), and whenever they paste or point to a script and ask to check, analyse, score, fix, shorten or add suspense to it, or want it more educational, or say the suspense is dying, the twist is too early or the ending is weak. Also use it to pull the story formula out of a reference Short. Use it even if they never say "skill". Not for news explainers, motivational talk or product ads.
 ---
 
 # Suspense Short script
@@ -84,6 +84,10 @@ Save it as a file if the project keeps scripts in files. A script is text: do no
 Read `references/analysis.md` and follow it. In short: run the checker, walk through the script row by row writing down what the viewer believes, find every leak, score it, then give the three most useful fixes **and the repaired rows**. People who ask for analysis want a better script at the end, not only a mark.
 
 For a video link instead of a text: get its transcript, and watch it if a tool for that is available (say the cost first if it costs credits). Take the formula, never the characters, lines or shots. Say which parts you did not see.
+
+## Educational mode
+
+When the user wants the Short to teach something, asks for the Education category, or says "educational", "seekh" or "jaankari", read `references/education.md` as well. The belief and the secret stay exactly as protected. What changes: 3 or 4 checked steps are used by the characters when they need them, and the twist breaks a rule the viewer has just learned.
 
 ## House rules
 
