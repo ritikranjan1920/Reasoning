@@ -1,0 +1,17 @@
+# Aadhi Raat, Lift Do Floor Ke Beech Ruk Gayi
+
+Vertical (1080x1920) animated Short in toon 3D. Characters, lift and hand are all made by code (three.js); no video model and no downloaded 3D models.
+
+- `SCRIPT.md`: the 1 minute script
+- `shots.js`: the 16 frames (who stands where, camera, light, caption). Edit this to change a frame.
+- `engine/people.js`: the cast (Neha, Golu, Dadi, Khanna Uncle), faces, hands, poses
+- `engine/set.js`: the lift, the building, props
+- `engine/toon.js`: cel shading, ink lines, final grade
+- `frames/`: with captions, `frames/clean/`: without, `frames/storyboard.jpg`: all on one sheet
+
+```bash
+npm install
+node render.mjs                        # all frames as PNG
+node render.mjs 10,12 --size=540x960   # some frames, small
+```
+Needs Playwright with Chromium, and the Poppins fonts in `../promo/fonts`.

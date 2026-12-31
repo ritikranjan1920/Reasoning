@@ -1,0 +1,1 @@
+{ "name": "lift-short", "private": true, "type": "module", "scripts": { "frames": "node render.mjs" }, "dependencies": { "three": "0.185.1" } }
