@@ -15,6 +15,7 @@ Vertical (1080x1920) animated Short in toon 3D. Characters, lift and hand are al
 - `frames/education/`: **the current story**, 21 frames of `../stories/lift-education.md`. Staged in `education.js`; draw with `node render.mjs --story=education`.
 - `voices/`: the recorded Hindi lines; `mix_edu.py` mixes them with the sounds and writes `voices/timing.json`. `animatic.js` + `animatic.py` make `video/lift-voice-draft.mp4`.
 - `video/lift-beech-mein-ruk-gayi.mp4`: **the finished film**.
+- `brand.js`: banner and profile photo of the channel Kissa 112 (`../channel-art/`).
 - `film_edu.js`: the acting of all 21 shots, with lips that follow `voices/words.json`. Draw it with `node render.mjs --film=edu --from=0 --to=2438 --out=folder` (it goes on where it stopped).
 
 ```bash

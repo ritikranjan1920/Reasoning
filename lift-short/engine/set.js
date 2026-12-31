@@ -61,7 +61,7 @@ export function panel(g, pos, ry, lit, floor = '3-4') {
 }
 export function helpline(g, pos, ry, w = 0.26) { return plate(g, w, w * 0.62, canvasMap(1000, 620, (c, ww, h) => { c.fillStyle = '#efe2ae'; c.fillRect(0, 0, ww, h); c.fillStyle = '#b3261e'; c.fillRect(0, 0, ww, 190); text(c, 'LIFT HELPLINE', ww / 2, 104, '800 104px Poppins', '#fff6df'); text(c, 'Phas jayein toh andar rahein', ww / 2, 270, '700 54px Poppins', '#33251c'); text(c, '24 GHANTE', ww / 2, 530, '800 70px Poppins', '#b3261e'); text(c, '98XX0 114XX', ww / 2, 400, '800 124px Poppins', '#221a16'); c.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(225,205,150,${0.3 + 0.4 * hash(i, 2)})`; c.beginPath(); c.ellipse(hash(i) * ww, 190 + hash(i, 1) * 430, 40 * hash(i, 5), 7, 0.6, 0, 7); c.fill(); } grime(c, ww, h, 20, 0.22); }), pos, ry, 0, { red: 1 }); }
 
-const GLYPH = { 3: '111001111001111', 4: '101101111001001', '-': '000000111000000', '!': '010010010000010' };
+export const GLYPH = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111', 3: '111001111001111', 4: '101101111001001', '-': '000000111000000', '!': '010010010000010' };
 export function led(c, s, x, y, d, col) { const w = s.length * 4 - 1; [...s].forEach((ch, n) => [...GLYPH[ch]].forEach((b, i) => { c.fillStyle = b === '1' ? col : 'rgba(255,60,40,.10)'; c.beginPath(); c.arc(x + (n * 4 + (i % 3) - (w - 1) / 2) * d, y + (Math.floor(i / 3) - 2) * d, d * 0.42, 0, 7); c.fill(); })); }
 
 export function sweets(g, { flat = 1 } = {}) { // the box of laddoos; flat 1 = whole, 0.25 = crushed
