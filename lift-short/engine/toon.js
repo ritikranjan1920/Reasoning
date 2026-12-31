@@ -19,10 +19,13 @@ const ramp = (() => {
   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 })();
-export const LOOK = { noir: false, people: 3 }; // people: 0 first design, 1 to 3 other ways to draw the same cast
+export const LOOK = { noir: false, people: 3, film: false }; // people: 0 first design, 1 to 3 other ways to draw the same cast
 export const LINE = { value: new THREE.Color(0.012, 0.006, 0.012) }; // // in the ink look red belongs to danger only: other red things turn grey
 export const RIM = { value: new THREE.Color(0, 0, 0) };
-export function toon(color, { map = null, side = THREE.FrontSide, emissive = null, glow = 1, emissiveMap = null, rim = 1, ...more } = {}) {
+const KEPT = new Map();
+/** in a film a plain paint is made once */
+export function toon(color, o = {}) { if (!LOOK.film || o.map || o.emissive || o.emissiveMap || o.transparent) return paint(color, o); const k = color + '|' + (o.side || 0) + '|' + (o.rim ?? 1); if (!KEPT.has(k)) { const m = paint(color, o); m.userData.keep = 1; KEPT.set(k, m); } return KEPT.get(k); }
+function paint(color, { map = null, side = THREE.FrontSide, emissive = null, glow = 1, emissiveMap = null, rim = 1, ...more } = {}) {
   const m = new THREE.MeshToonMaterial({ color, map, side, gradientMap: ramp, ...more });
   if (emissive) { m.emissive = new THREE.Color(emissive); m.emissiveIntensity = glow; m.emissiveMap = emissiveMap; }
   m.onBeforeCompile = (s) => {
@@ -120,6 +123,7 @@ export function put(group, geo, mat, { id = ID++, crease = 0, ink = 1, cast = tr
 export const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 
 // ---------------------------------------------------------------- the picture
+const POOL = [];
 const BUF = () => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { uId: { value: 0 }, uCrease: { value: 0 }, uInk: { value: 1 }, uRed: { value: 0 } },
   vertexShader: 'out vec3 vN; out float vZ; void main() { vN = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.0); vZ = -p.z; gl_Position = projectionMatrix * p; }',
   fragmentShader: 'layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; in vec3 vN; in float vZ; uniform float uId, uCrease, uInk, uRed; void main() { vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0); a = vec4(n, uCrease); b = vec4(uId, vZ, uInk, uRed); }' });
@@ -187,14 +191,14 @@ export function openPicture(canvas, W, H, SS = 2) {
   const draw = (q, to) => { renderer.setRenderTarget(to); q.render(renderer); };
   return (scene, camera, look = {}) => {
     renderer.setRenderTarget(colour); renderer.setClearColor(look.back || 0x05060c, 1); renderer.clear(); renderer.render(scene, camera);
-    const swap = [];
+    const swap = []; let used = 0;
     const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     scene.traverse((o) => { if (!o.isMesh) return; swap.push([o, o.material, o.visible]);
       if (o.userData.line === false) { o.visible = false; return; }
-      const m = BUF(); m.uniforms.uId.value = o.userData.id; m.uniforms.uCrease.value = o.userData.crease; m.uniforms.uInk.value = o.userData.ink; let who = 0; for (let q = o; q; q = q.parent) if (q.userData.actor) who = 1; m.uniforms.uRed.value = (o.userData.red ? 1 : 0) + 2 * who; o.material = m; });
+      const m = POOL[used] || (POOL[used] = BUF()); used++; m.uniforms.uId.value = o.userData.id; m.uniforms.uCrease.value = o.userData.crease; m.uniforms.uInk.value = o.userData.ink; let who = 0; for (let q = o; q; q = q.parent) if (q.userData.actor) who = 1; m.uniforms.uRed.value = (o.userData.red ? 1 : 0) + 2 * who; o.material = m; });
     const bg = scene.background; scene.background = null;
     renderer.setRenderTarget(buf); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, camera);
-    swap.forEach(([o, m, v]) => { if (o.material !== m) o.material.dispose(); o.material = m; o.visible = v; }); scene.background = bg; renderer.shadowMap.autoUpdate = sh;
+    swap.forEach(([o, m, v]) => { o.material = m; o.visible = v; }); scene.background = bg; renderer.shadowMap.autoUpdate = sh;
     const T = Math.tan(camera.fov * Math.PI / 360), A = AO.material.uniforms, K = INK.material.uniforms, B = BLUR.material.uniforms, G = GRADE.material.uniforms;
     A.tN.value = K.tN.value = buf.textures[0]; A.tI.value = K.tI.value = buf.textures[1]; A.uTan.value.set(T * camera.aspect, T); draw(AO, ao);
     K.tC.value = colour.texture; K.tA.value = ao.texture; draw(INK, inked);

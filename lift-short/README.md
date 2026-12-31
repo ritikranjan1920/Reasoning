@@ -14,6 +14,7 @@ Vertical (1080x1920) animated Short in toon 3D. Characters, lift and hand are al
 - `frames/gol-matol/`: **the chosen version**: Gol-Matol cast, with the red and camera looks on suspense shots only (now the default when you render).
 - `frames/education/`: **the current story**, 21 frames of `../stories/lift-education.md`. Staged in `education.js`; draw with `node render.mjs --story=education`.
 - `voices/`: the recorded Hindi lines; `mix_edu.py` mixes them with the sounds and writes `voices/timing.json`. `animatic.js` + `animatic.py` make `video/lift-voice-draft.mp4`.
+- `film_edu.js`: the acting of all 21 shots, with lips that follow `voices/words.json`. Draw it with `node render.mjs --film=edu --from=0 --to=2438 --out=folder` (it goes on where it stopped).
 
 ```bash
 npm install

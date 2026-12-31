@@ -5,10 +5,10 @@ import { lift, laddoo, phone, torch, beam, lantern } from './engine/set.js';
 import { SHOTS as OLD, spot, lamp, night, boxOf, scared, stranger, Q1, Q2 } from './shots.js';
 
 const old = (i) => OLD.find((x) => x.id.startsWith(i)), again = (i, id, more) => ({ ...old(i), look: undefined, card: undefined, ...more, id });
-const FRIEND = { skin: '#d39a6c', sleeve: '#a98d55', nail: '#efc9a8', thin: 1.0, long: 1.05 };
-const friend = (s, pts, dir, palm, kind, side = 1, k = 1.45) => stranger(s, pts, dir, palm, kind, side, k, FRIEND);
-const glad = { open: 1, brow: [0.35, 0.35], mouth: 'grin' };
-const warm = (s, k = 1) => { s.add(new THREE.HemisphereLight('#a9b0cf', '#5a4038', 0.62)); RIM.value.set(0.5, 0.34, 0.16); spot(s, [0.35, 3.0, 2.3], [0.0, 1.1, 0.1], '#ffdfb4', 12 * k, 0.66, { soft: 0.6 }); const f = new THREE.PointLight('#fff0dc', 0.7 * k, 0, 1); f.position.set(0.3, 1.9, 2.2); s.add(f); };
+export const FRIEND = { skin: '#d39a6c', sleeve: '#a98d55', nail: '#efc9a8', thin: 1.0, long: 1.05 };
+export const friend = (s, pts, dir, palm, kind, side = 1, k = 1.45) => stranger(s, pts, dir, palm, kind, side, k, FRIEND);
+export const glad = { open: 1, brow: [0.35, 0.35], mouth: 'grin' };
+export const warm = (s, k = 1) => { s.add(new THREE.HemisphereLight('#a9b0cf', '#5a4038', 0.62)); RIM.value.set(0.5, 0.34, 0.16); spot(s, [0.35, 3.0, 2.3], [0.0, 1.1, 0.1], '#ffdfb4', 12 * k, 0.66, { soft: 0.6 }); const f = new THREE.PointLight('#fff0dc', 0.7 * k, 0, 1); f.position.set(0.3, 1.9, 2.2); s.add(f); };
 /** the four of them, seen from the gate */
 function crew(s, look, f, { arms = {}, light = true, golu = [-0.2, 0, 0.34] } = {}) {
   person(s, 'dadi', { at: [-0.47, 0, -0.22], yaw: 0.35, look, face: f.dadi, ...(arms.dadi || {}) });
@@ -18,13 +18,14 @@ function crew(s, look, f, { arms = {}, light = true, golu = [-0.2, 0, 0.34] } = 
   person(s, 'khanna', { at: [0.5, 0, -0.08], yaw: -0.25, look, face: f.khanna, ...(arms.khanna || {}) });
 }
 /** the shaft cut open, from the side */
-function cutaway(s, f4, faces, dark) {
+export function cutaway(s, f4, faces, dark) {
   const L = lift(s, { hide: ['right', 'gate'], side: true, f4, lamp: dark ? 0 : 1 }), g = L.building, d = f4 - 1.3; if (dark) { night(s, 1.5); const p = new THREE.PointLight('#ffd9a0', 1.0, 2.5, 1); p.position.set(0.5, 1.2, 0.2); s.add(p); } else { lamp(s, 1.15); s.add(new THREE.HemisphereLight('#4a62b0', '#141226', 0.75)); }
   const stone = toon('#4e5272'), cut = toon('#8a8494'); put(g, box(0.1, 12, 6.8, -1.0, -2, 2), toon('#3b3f5e'), { crease: 1 }); put(g, box(1.95, 12, 0.2, 0, -2, -1.32), stone, { crease: 1 });
   put(g, box(1.9, 0.24, 5, 0, -3.12, 3.55), cut, { crease: 1 }); put(g, box(1.9, 0.2, 5, 0, -0.35, 3.65), cut, { crease: 1 }); put(g, box(1.9, 3, 0.2, 0, -4.7, 1.06), toon('#7a4a3e'), { crease: 1 }); put(g, box(1.9, 0.7, 0.2, 0, -0.7, 1.06), toon('#7a4a3e'), { crease: 1 });
   if (!dark) spot(s, [0.3, 0.75 + d, 1.9], [0, -1.8 + d, 1.7], '#ffc56e', 16, 1.25); spot(s, [1.5, 3.8 + d, 3.8], [-0.3, 1.2 + d, 2.2], '#6f8dff', 14, 0.6);
-  for (const [n, y, c] of [['4', 2.35, '#93a8e8'], ['3', -0.35, '#ffd27a']]) put(s, new THREE.PlaneGeometry(0.62, 0.62).rotateY(Math.PI / 2).translate(-0.93, y + d, 1.72), toon('#ffffff', { transparent: true, map: canvasMap(256, 256, (x) => { x.font = '800 230px Poppins'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = c; x.fillText(n, 128, 140); }), emissive: c, glow: 0.18 }), { line: false, cast: false });
+  for (const [n, y, c] of [['4', 2.35, '#93a8e8'], ['3', -0.35, '#ffd27a']]) put(g, new THREE.PlaneGeometry(0.62, 0.62).rotateY(Math.PI / 2).translate(-0.93, y - 1.3, 1.72), toon('#ffffff', { transparent: true, map: canvasMap(256, 256, (x) => { x.font = '800 230px Poppins'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = c; x.fillText(n, 128, 140); }), emissive: c, glow: 0.18 }), { line: false, cast: false });
   for (const x of [-0.12, 0, 0.12]) put(s, limb([[x, 2.3, 0], [x, 8, 0]], [0.016, 0.016], { n: 4 }), toon('#2a2c34')); put(s, box(1.5, 0.1, 0.16, 0, 2.36, 0), toon('#59616b'), { crease: 1 }); put(s, box(0.08, 14, 0.07, 0, 0, -1.13), toon('#6f7a88'), { crease: 1 });
+  if (!faces) return g;
   person(s, 'khanna', { at: [0.25, 0, 0.45], yaw: 0.35, look: [0.9, 1.5, -1.2], face: faces.khanna }); person(s, 'neha', { at: [0.05, 0, -0.1], yaw: 0.7, look: [0.9, 1.4, 0.9], face: faces.neha }); person(s, 'golu', { at: [0.4, 0, -0.25], yaw: 1.0, look: [1.5, 1.0, 0.6], face: faces.golu }); person(s, 'dadi', { at: [-0.05, 0, -0.55], yaw: 0.9, face: faces.dadi });
 }
 const worry = { ...scared, mouth: 'wavy' };
