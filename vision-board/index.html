@@ -186,11 +186,15 @@ const okId=x=>typeof x==='string'&&/^[\w-]+$/.test(x),wins=g=>(Array.isArray(g.w
 const art=g=>okId(cover(g))?`<img src="/_blob/${cover(g)}" alt="">`:`<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${area(g).art}</svg>`;
 const col=g=>`style="--c:${area(g).c};--t:${area(g).t}"`;
 function weekDays(){const d=today();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+week*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
+/* the Add tile stretches to close the last row */
+function fit(){const n=getComputedStyle($('board')).gridTemplateColumns.split(' ').length,c=[...document.querySelectorAll('#board .tile:not(.add)')].reduce((a,t)=>a+(t.matches('.wide')?2:1),0);$('addg').style.gridColumn='span '+(n-c%n)}
+addEventListener('resize',()=>$('addg')&&fit());
 function render(){
  const f=document.activeElement?.id,G=list('g-').map(id=>[id,get(id)]),tot=G.reduce((a,[,g])=>a+steps(g).length,0),dn=G.reduce((a,[,g])=>a+nd(g),0);
  const now=today(),yr=Math.max(0,Math.min(1,(now-new Date(2027,0,1))/(new Date(2028,0,1)-new Date(2027,0,1)))),pc=tot?dn/tot:0,P=x=>Math.round(x*100)+'%';
  $('pace').innerHTML=[['Steps done',pc,P(pc)],['Year gone',yr,P(yr)]].map(([l,w,v])=>`<div><span>${l}</span><i><b style="width:${w*100}%"></b></i><span>${v}</span></div>`).join('');
  $('board').innerHTML=G.map(([id,g])=>`<button class="tile${g.focus?' wide':''}${full(g)?' done':''}" id="t-${esc(id)}" data-a="open" data-id="${esc(id)}" ${col(g)}><span class="art">${art(g)}</span><span class="txt"><small>${esc(area(g).n)} · by ${MON[(g.due||12)-1]}</small><h3>${esc(g.title||'Untitled goal')}</h3><span class="dots" aria-hidden="true">${steps(g).map(s=>`<i class="${s.d?'on':''}"></i>`).join('')}</span><em>${steps(g).length?nd(g)+' of '+steps(g).length+' steps':'Add a first step'}</em></span></button>`).join('')+`<button class="tile add" id="addg" data-a="new"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e4215c"/><path d="M32 18V46M18 32H46" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>Add a goal</button>`;
+ fit();
  const F=G.filter(([,g])=>g.focus);
  $('next').innerHTML=F.map(([id,g])=>{const s=steps(g).find(s=>!s.d);return s?`<li><button class="tick" id="n-${esc(id)}" data-a="step" data-id="${esc(id)}" data-s="${esc(s.id)}" aria-pressed="false" aria-label="Mark done: ${esc(s.t)}">${CK}</button><div><strong>${esc(s.t)}</strong><small>${esc(g.title)}</small></div><button class="line ai" data-a="small" data-id="${esc(id)}">Make it smaller</button></li>`:`<li><span></span><div><strong>${steps(g).length?'All steps done. Celebrate this one.':'Add a first step'}</strong><small>${esc(g.title)}</small></div><button class="line" data-a="open" data-id="${esc(id)}">Open goal</button></li>`}).join('')||'<li><span></span><div><strong>Choose up to three focus goals</strong><small>Open a goal and turn on “Focus on this now”.</small></div></li>';
  const D=weekDays(),tk=key(now),a=D[0],z=D[6];
