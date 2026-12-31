@@ -1,0 +1,326 @@
+{
+ "seconds": 81.29,
+ "crash": 49.41,
+ "shots": [
+  {
+   "frame": "01",
+   "start": 0
+  },
+  {
+   "frame": "02",
+   "start": 2.85
+  },
+  {
+   "frame": "03",
+   "start": 6.24
+  },
+  {
+   "frame": "04",
+   "start": 9.6
+  },
+  {
+   "frame": "05",
+   "start": 11.71
+  },
+  {
+   "frame": "06",
+   "start": 13.8
+  },
+  {
+   "frame": "07",
+   "start": 20.22
+  },
+  {
+   "frame": "08",
+   "start": 22.43
+  },
+  {
+   "frame": "09",
+   "start": 29.64
+  },
+  {
+   "frame": "10",
+   "start": 33.67
+  },
+  {
+   "frame": "11",
+   "start": 39.43
+  },
+  {
+   "frame": "12",
+   "start": 46.06
+  },
+  {
+   "frame": "13",
+   "start": 48.07
+  },
+  {
+   "frame": "14",
+   "start": 50.63
+  },
+  {
+   "frame": "15",
+   "start": 53.0
+  },
+  {
+   "frame": "16",
+   "start": 55.81
+  },
+  {
+   "frame": "17",
+   "start": 58.34
+  },
+  {
+   "frame": "18",
+   "start": 65.68
+  },
+  {
+   "frame": "19",
+   "start": 71.51
+  },
+  {
+   "frame": "20",
+   "start": 74.51
+  },
+  {
+   "frame": "21",
+   "start": 78.06
+  }
+ ],
+ "lines": [
+  {
+   "who": "Golu",
+   "start": 0.7,
+   "end": 2.71,
+   "file": "golu",
+   "from": 0.11,
+   "frame": "01",
+   "fx": ""
+  },
+  {
+   "who": "Khanna",
+   "start": 3.06,
+   "end": 6.16,
+   "file": "khanna",
+   "from": 0,
+   "frame": "02",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 6.36,
+   "end": 9.52,
+   "file": "neha",
+   "from": 0.14,
+   "frame": "03",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 9.72,
+   "end": 11.06,
+   "file": "neha",
+   "from": 3.31,
+   "frame": "04",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 12.06,
+   "end": 13.72,
+   "file": "neha",
+   "from": 4.76,
+   "frame": "05",
+   "fx": ""
+  },
+  {
+   "who": "Dadi",
+   "start": 13.92,
+   "end": 17.07,
+   "file": "dadi",
+   "from": 0.35,
+   "frame": "06",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 17.17,
+   "end": 20.06,
+   "file": "neha",
+   "from": 6.63,
+   "frame": "06",
+   "fx": ""
+  },
+  {
+   "who": "Golu",
+   "start": 20.46,
+   "end": 22.13,
+   "file": "golu",
+   "from": 2.38,
+   "frame": "07",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 22.78,
+   "end": 25.91,
+   "file": "neha",
+   "from": 9.59,
+   "frame": "08",
+   "fx": ""
+  },
+  {
+   "who": "Mechanic",
+   "start": 26.21,
+   "end": 28.79,
+   "file": "mechanic",
+   "from": 0,
+   "frame": "08",
+   "fx": "phone"
+  },
+  {
+   "who": "Bhaiya",
+   "start": 29.99,
+   "end": 33.32,
+   "file": "bhaiya1",
+   "from": 0.22,
+   "frame": "09",
+   "fx": "above"
+  },
+  {
+   "who": "Bhaiya",
+   "start": 34.02,
+   "end": 36.3,
+   "file": "bhaiya2",
+   "from": 0.14,
+   "frame": "10",
+   "fx": "above"
+  },
+  {
+   "who": "Dadi",
+   "start": 36.6,
+   "end": 39.31,
+   "file": "dadi",
+   "from": 3.71,
+   "frame": "10",
+   "fx": ""
+  },
+  {
+   "who": "Golu",
+   "start": 39.61,
+   "end": 41.8,
+   "file": "golu",
+   "from": 4.31,
+   "frame": "11",
+   "fx": ""
+  },
+  {
+   "who": "Bhaiya",
+   "start": 42.0,
+   "end": 45.94,
+   "file": "bhaiya2",
+   "from": 2.46,
+   "frame": "11",
+   "fx": "above"
+  },
+  {
+   "who": "Khanna",
+   "start": 46.24,
+   "end": 47.97,
+   "file": "khanna",
+   "from": 3.42,
+   "frame": "12",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 48.22,
+   "end": 49.38,
+   "file": "neha",
+   "from": 12.79,
+   "frame": "13",
+   "fx": ""
+  },
+  {
+   "who": "Khanna",
+   "start": 50.98,
+   "end": 52.55,
+   "file": "khanna",
+   "from": 5.35,
+   "frame": "14",
+   "fx": ""
+  },
+  {
+   "who": "Neha",
+   "start": 53.35,
+   "end": 55.69,
+   "file": "neha",
+   "from": 14.3,
+   "frame": "15",
+   "fx": ""
+  },
+  {
+   "who": "Bhaiya",
+   "start": 55.99,
+   "end": 57.94,
+   "file": "bhaiya2",
+   "from": 6.55,
+   "frame": "16",
+   "fx": "above"
+  },
+  {
+   "who": "Mechanic",
+   "start": 58.69,
+   "end": 62.29,
+   "file": "mechanic",
+   "from": 2.6,
+   "frame": "17",
+   "fx": "phone"
+  },
+  {
+   "who": "Neha",
+   "start": 62.54,
+   "end": 65.54,
+   "file": "neha",
+   "from": 16.7,
+   "frame": "17",
+   "fx": ""
+  },
+  {
+   "who": "Mechanic",
+   "start": 65.89,
+   "end": 70.36,
+   "file": "mechanic",
+   "from": 6.6,
+   "frame": "18",
+   "fx": "phone"
+  },
+  {
+   "who": "Golu",
+   "start": 71.86,
+   "end": 73.96,
+   "file": "golu",
+   "from": 6.7,
+   "frame": "19",
+   "fx": ""
+  },
+  {
+   "who": "Golu",
+   "start": 74.86,
+   "end": 76.91,
+   "file": "golu",
+   "from": 9.02,
+   "frame": "20",
+   "fx": ""
+  },
+  {
+   "who": "Bhaiya",
+   "start": 78.41,
+   "end": 80.39,
+   "file": "bhaiya2",
+   "from": 8.78,
+   "frame": "21",
+   "fx": "close"
+  }
+ ]
+}
