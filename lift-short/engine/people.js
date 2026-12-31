@@ -152,7 +152,7 @@ function buildHead(who, spec, face) {
 /** pose: { at: [x,y,z], yaw, lean: [forward, side], twist, look: [x,y,z] or turn: [yaw,pitch,roll], face, L: {to, dir, palm, hand, pole}, R: {...} } places are in the world */
 export function person(scene, who, pose) {
   const spec = { ...CAST[who], swing: pose.swing || 0 }, g = new THREE.Group();
-  g.position.set(...(pose.at || [0, 0, 0])); g.rotation.y = pose.yaw || 0; scene.add(g); g.updateMatrixWorld(true);
+  g.userData.actor = 1; g.position.set(...(pose.at || [0, 0, 0])); g.rotation.y = pose.yaw || 0; scene.add(g); g.updateMatrixWorld(true);
   const B = spec.body, y0 = B[0][0], y1 = B[B.length - 1][0], [lf, ls] = pose.lean || [0, 0], drop = pose.down || 0;
   const bend = (y) => { const k = clamp((y - spec.hipY * 0.8) / (y1 - spec.hipY * 0.8), 0, 1.2); return V(ls * k * k, y - drop * smooth(0, spec.hipY, y) - 0.35 * (lf * lf + ls * ls) * k * k, lf * k * k); };
   const col = (k) => new THREE.CatmullRomCurve3(B.map((b) => V(b[0], b[1], b[2]))).getPoint(k), tw = pose.twist || 0;

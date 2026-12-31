@@ -9,7 +9,7 @@ const night = (s, k = 1) => { s.add(new THREE.HemisphereLight('#4a62b8', '#241c3
 const at = (g, o, p, r = [0, 0, 0]) => { o.position.set(...p); o.rotation.set(...r); return o; };
 const boxOf = (s, p, r, flat = 1) => { const g = new THREE.Group(); s.add(g); at(s, g, p, r); sweets(g, { flat }); return g; };
 /** the arm that nobody knows: from above or behind, grey and too long */
-export const stranger = (s, pts, dir, palm, kind = 'reach', side = 1, k = 1.35) => { const g = new THREE.Group(); s.add(g); const skin = '#8d9a94', n = pts.length, e = V(...pts[n - 1]); put(g, limb([V(...pts[n - 2]).lerp(e, 0.3), e], [0.036, 0.028]), toon(skin, { rim: 1.5 }), { id: 990 }); put(g, limb(pts.slice(0, n - 1).concat([V(...pts[n - 2]).lerp(e, 0.45).toArray()]), [0.075, 0.066, 0.058]), toon('#2a2d3a', { rim: 1.6 })); const h = hand(skin, kind, side, { k, thin: 0.84, long: 1.3, nail: '#3d3a33', id: 990 }); h.position.copy(e); aim(h, dir, palm); g.add(h); return g; };
+export const stranger = (s, pts, dir, palm, kind = 'reach', side = 1, k = 1.35) => { const g = new THREE.Group(); g.userData.actor = 1; s.add(g); const skin = '#8d9a94', n = pts.length, e = V(...pts[n - 1]); put(g, limb([V(...pts[n - 2]).lerp(e, 0.3), e], [0.036, 0.028]), toon(skin, { rim: 1.5 }), { id: 990 }); put(g, limb(pts.slice(0, n - 1).concat([V(...pts[n - 2]).lerp(e, 0.45).toArray()]), [0.075, 0.066, 0.058]), toon('#2a2d3a', { rim: 1.6 })); const h = hand(skin, kind, side, { k, thin: 0.84, long: 1.3, nail: '#3d3a33', id: 990 }); h.position.copy(e); aim(h, dir, palm); g.add(h); return g; };
 const scared = { open: 1.12, size: 1.08, pupil: 0.8, brow: [0.9, -0.5] };
 const Q1 = ['GATE KHOLOGE', 'YA WAIT?'], Q2 = ['GATE', 'WAIT'];
 

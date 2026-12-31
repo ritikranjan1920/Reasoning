@@ -9,6 +9,7 @@ Vertical (1080x1920) animated Short in toon 3D. Characters, lift and hand are al
 - `engine/toon.js`: cel shading, ink lines, final grade
 - `frames/`: with captions, `frames/clean/`: without, `frames/storyboard.jpg`: all on one sheet
 - `frames/ink-red/`: the "sirf laal" look: ink black and white, red only on danger and clues. Draw it with `--noir=1`. `panels.py` makes the split-panel page.
+- `frames/styles/`: six looks of the same moment (`all-styles.jpg`). `styles.py` makes the sheet; the looks are in `STYLE` in `engine/toon.js`.
 
 ```bash
 npm install
