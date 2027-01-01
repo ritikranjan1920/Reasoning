@@ -22,7 +22,7 @@ Avoid framing that just clips the feet. In close shots, cropping the top of the 
 - **Thirds**: subject or eyes on the intersections. A reliable default.
 - **Centre**: demands attention. Good for fast cutting, since the eye doesn't have to search, and for formal symmetry.
 - **Leading lines**: roads, rails, corridors pointing to the subject.
-- **Brightness and contrast**: the eye goes to the brightest area, so put the subject there.
+- **Brightness and contrast**: the eye goes to the brightest area, so put the subject there. Or reverse it: a dark figure in a bright doorway reads instantly and suits arrivals, departures and decisions.
 - **Focus**: shallow depth isolates a person; deep focus relates them to a place.
 - **Frame within a frame**: doorways and windows suggest watching, separation or being trapped.
 - **Size**: filling the frame gives power; shrinking someone in it takes it away.

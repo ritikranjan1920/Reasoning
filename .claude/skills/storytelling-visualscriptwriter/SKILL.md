@@ -70,7 +70,10 @@ For each beat:
 
 - **To create curiosity**: detail → closer context → wide. Each shot answers a little and raises more.
 - **To orient people**: start wide. Either way, give every scene at least one shot that shows where we are, or close-ups become confusing.
+- **Build a wait from the senses**: show what the person touches, hears and looks at. Hands rubbing, an ear, a tap dripping, an eye shifting, then a phone chimes and he jumps up in the wide. Keep the fragments to a second or two and hold the last one longest. The sound releases the tension, and only then do we see the room.
 - **Online openings**: intriguing, not incomprehensible. The viewer should know what kind of video this is within seconds, even if a question stays open.
+- **Hard facts in two shots**: the evidence, then the person. A clinic poster about babies, then a woman with her head bowed, says what a page of dialogue would.
+- **Mark the turn visually**: change light, colour or distance at the moment things change, such as warm home to cold corridor, or close to far away through a doorway. Stepping back from grief can hit harder than a close-up of tears.
 - **Threes**: three quick beats, then the reveal. Fewer may not form a pattern; many more drag.
 - **Recurring object**: bring back one thing (a jar, a tie, a pair of shoes), changed each time, to show progress or years passing without a caption.
 - **Full circle**: end on the opening place or image, now meaning something different.
@@ -87,6 +90,8 @@ Put a short header above the table: **message, emotional arc, visual style** (pa
 - **On screen** must be filmable: who, doing what, with what. "He feels lost" is not a shot. "He stands at the crossing through two green lights" is.
 - Keep the user's narration word for word unless they want it edited. Suggest changes separately, for example where a picture lets a line be cut.
 - Check the times: they should be continuous and total the target length, and each line must be speakable in its slot (roughly 2-2.5 words a second).
+- Put graphics on the picture, not beside it: draw the line, circle or grid on the real footage at the moment the voice names it, then remove it.
+- To explain a difference, change one thing and keep everything else identical: same person, same place, same frame. The viewer sees the point without being told.
 - Plan sound with the picture: music mood, a change or silence at the turn, and real sounds such as a tap dripping. The same three shots can play as boredom, suspense or comedy depending on the music.
 - Keep one visual system. Repeating the same colours, fonts and text animation is what makes a style recognisable. If you mix sources, unify them with grade, grain or framing.
 
