@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: silent-short-film
+expected_outcome: |
+  A filmable, dialogue-free 45-second shot plan that shows waiting through action or objects.

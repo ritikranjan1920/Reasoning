@@ -1,5 +1,7 @@
 # Voice and visuals
 
+For a full shot-by-shot plan, use the `storytelling-visualscriptwriter` skill if it's available; this page covers the basics.
+
 These are conventions, not laws. Context decides: someone crying in a low-angle shot doesn't look powerful.
 
 ## Voice

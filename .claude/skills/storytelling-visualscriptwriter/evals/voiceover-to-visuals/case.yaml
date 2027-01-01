@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: voiceover-to-visuals
+expected_outcome: |
+  A visual plan that keeps the voiceover, is specific, and does not pass off invented footage of 2019 as real.
