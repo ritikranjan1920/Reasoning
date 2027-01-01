@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: long-documentary-from-topic
+expected_outcome: |
+  Finds a person, place or object to carry the topic, plans the ten minutes in beats, and marks what needs research instead of inventing it.

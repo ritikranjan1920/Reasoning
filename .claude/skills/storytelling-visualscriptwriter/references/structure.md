@@ -34,7 +34,7 @@ The middle takes about half the running time. The harder the struggle we *see*, 
 
 ## Explainers without a main character
 
-The viewer is the character and the question is the plot. Open on the question or its most surprising visible consequence. Turn at roughly each quarter with a new question. Return to the opening image and answer it.
+The viewer is the character and the question is the plot. Open on the question or its most surprising visible consequence. Turn at least every quarter with a new question. Return to the opening image and answer it. A second voice that asks what the viewer is thinking, often the creator in another role, keeps it lively and deals with doubts.
 
 ## Tone and mood
 

@@ -17,6 +17,15 @@ Conventions guide the eye; context sets the meaning. Break them on purpose, not 
 
 Avoid framing that just clips the feet. In close shots, cropping the top of the head is fine if the eyes are sharp.
 
+## Angle
+
+| Angle | Suggests |
+|---|---|
+| Eye level | Equal, neutral |
+| High, looking down | Small, weak, watched |
+| Low, looking up | Powerful, confident |
+| Point of view | We are this person |
+
 ## Directing the eye
 
 - **Thirds**: subject or eyes on the intersections. A reliable default.
@@ -34,12 +43,28 @@ Across a cut, keep the point of interest in about the same place unless you want
 
 | Lens | Effect |
 |---|---|
-| 10-24mm | Space and energy; distorts faces up close, which can be comic or unsettling |
-| 35-50mm | Close to natural sight |
-| 50-90mm | Natural, flattering faces |
+| 10-18mm | Space and energy; stretches faces up close, which can be comic or unsettling |
+| 24-35mm | Person and place together |
+| About 50mm | Close to natural sight |
+| 50-90mm | Natural, flattering faces; about 85mm is the classic portrait |
 | 135mm+ from further away | Background looms close: crowding, danger, isolation |
 
 Changing lens while moving to keep the subject the same size changes how much the place matters. On a phone: use 2x or 3x from further back for faces, and the wide lens for places.
+
+## Light and colour
+
+| Choice | Suggests |
+|---|---|
+| Hard light, sharp shadows | Tension, discomfort |
+| Soft light | Calm, romance, comfort |
+| Light from one side | Inner conflict, suspense |
+| Light from above | Menace, mystery, since the eyes fall into shadow |
+| Light from below | Horror, something unnatural |
+| Light from behind | Separation, depth; a silhouette when there's no front light |
+| Warm colours | Energy, happiness, confidence |
+| Cool colours | Trust, cold, fear |
+
+For a flattering face, shoot from the shadow side with a slight light from behind. A dark background with one small lamp gives depth cheaply. A lamp, window or phone that's visible in the shot makes the light feel real; boost it with a hidden light from the same direction.
 
 ## Vertical 9:16
 
@@ -50,4 +75,4 @@ Changing lens while moving to keep the subject the same size changes how much th
 
 ## Movement and cuts
 
-Move for a reason: push in as something becomes important, pull back to reveal or abandon, track sideways to pass through time. A still or simply held shot is often stronger. Hold emotional shots a beat longer than feels comfortable; cut information faster. Cut on an action, a look or a sound, and use a match cut only when the two images belong together in meaning.
+Move for a reason: push in as something becomes important, pull back to reveal or abandon, track sideways to pass through time. A still or simply held shot is often stronger. In a long talking head, change framing, angle or light between sections to refresh it. Hold emotional shots a beat longer than feels comfortable; cut information faster. Cut on an action, a look or a sound, and use a match cut only when the two images belong together in meaning.

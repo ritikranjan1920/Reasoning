@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hinglish-explainer-pace
+expected_outcome: |
+  A fast-paced Hinglish script with enough words for 60 seconds that opens on the subject and answers the question accurately.
