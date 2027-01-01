@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hinglish-event-reel
+expected_outcome: |
+  A Hinglish voiceover of about 30 seconds that makes the viewer picture the evening, with the exact event facts.

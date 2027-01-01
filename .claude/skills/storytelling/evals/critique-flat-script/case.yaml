@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: critique-flat-script
+expected_outcome: |
+  Names the buried hook and the and-then structure, and provides a rewritten opening.

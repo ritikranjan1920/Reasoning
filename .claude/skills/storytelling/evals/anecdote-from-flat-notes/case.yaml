@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: anecdote-from-flat-notes
+expected_outcome: |
+  A spoken first-person story of about one minute that zooms into the meeting. Nothing beyond the user's facts is presented as true.
